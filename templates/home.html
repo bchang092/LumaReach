@@ -54,7 +54,7 @@
         <img class="hero-logo" src="{% static 'images/lumareach-logo.png' %}" width="462" height="512" alt="" data-hero>
         <h1 id="hero-title" data-hero style="--d:1">{{ brand_name }}</h1>
         <p class="hero-former" data-hero style="--d:2">Formerly {{ former_name }}</p>
-        <p class="hero-tagline" data-hero style="--d:3">Find support through a transparent, community-informed directory. We combine AI-assisted source review with local feedback to keep listings reliable and current.</p>
+        <p class="hero-tagline" data-hero style="--d:3">LumaReach is a free platform that maps verified social help resources and guides people to the right one. Our computational framework scores each resource's reliability, so people know what they can trust.</p>
       </div>
       <div class="hero-bottom">
         <div class="hero-sponsor" data-hero style="--d:4">{% include "partials/sponsor_credit.html" with hero_credit=True %}</div>
@@ -67,6 +67,7 @@
     {% include 'partials/home/section.html' with anchor='guided' number='02' title='Get Guided Help' badge='Beta' description='Type or speak about what you need. Find resources matched to your situation.' buttonLabel='Start guided help' buttonHref=guided_url visual='partials/home/chat.html' %}
     {% include 'partials/home/section.html' with anchor='feedback' number='03' title='Share Feedback' description='Share corrections, bug reports, and service experiences. Local knowledge keeps the dataset honest.' buttonLabel='Share feedback' buttonHref=feedback_url visual='partials/home/feedback.html' %}
     {% include 'partials/home/verification.html' %}
+  {% include "partials/page_activity.html" with page_key="home" %}
     <section class="home-rule"><div class="home-wrap partner-wrap"><div class="partner">
       <div><div class="logos"><img src="{% static 'images/lumareach-logo.png' %}" alt="{{ site_name }}"><span aria-hidden="true">×</span><img src="{% static 'images/path-to-success.png' %}" alt="Path to Success"></div>
       <span>In collaboration with</span><h2>Path to Success</h2><p>We help you today. Path to Success helps with what comes next: long-term goals and a plan to reach them.</p>
@@ -75,7 +76,7 @@
     </div><p class="sponsor-credit">Development of Lifeline is fiscally sponsored by <a href="https://www.technology4causes.org/">Technology 4 Causes</a>.</p></div></section>
     </div>
   </main>
-  <footer class="home-design home-rule"><div class="home-wrap home-footer">© 2026 {{ site_name }}<nav aria-label="Footer"><a href="{% url 'about' %}">About us</a><a href="{% url 'community' %}">Share feedback</a></nav></div><div class="sponsor-footer">{% include "partials/sponsor_credit.html" %}</div></footer>
+  {% include "partials/sponsor_footer.html" %}
   <nav class="progress" id="progress" aria-label="Sections" hidden><span class="progress-label mono" id="progress-label">01</span><button type="button" data-target="browse" aria-label="Go to Browse the Map"><i></i></button><button type="button" data-target="guided" aria-label="Go to Get Guided Help"><i></i></button><button type="button" data-target="feedback" aria-label="Go to Share Feedback"><i></i></button></nav>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -87,6 +88,5 @@
       let ticking=false; function update(){const center=innerHeight/2;let index=0,min=Infinity;bands.forEach((band,i)=>{const rect=band.getBoundingClientRect(),distance=Math.abs((rect.top+rect.bottom)/2-center);if(distance<min){min=distance;index=i}if(!reduced&&innerWidth>=1100){const inner=band.querySelector('[data-parallax]');if(inner)inner.style.transform=`translateY(${Math.max(-14,Math.min(14,(center-(rect.top+rect.bottom)/2)/40))}px)`}});buttons.forEach((button,i)=>button.classList.toggle('is-active',i===index));label.textContent=`0${index+1}`;ticking=false} addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true}},{passive:true});update(); addEventListener('scroll',()=>document.querySelector('.scroll-cue').classList.add('no-bob'),{once:true,passive:true});
     });
   </script>
-{% include "partials/page_activity.html" with page_key="home" %}
 </body>
 </html>

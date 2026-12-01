@@ -700,3 +700,57 @@ def build_triage_result(answers, resources):
         "display_groups": display_groups,
         "search_profile": search_profile,
     }
+
+# Questionnaire answers use the same service evidence as the MCP directory.
+QUESTION_SERVICES = {
+    "no_safe_place_tonight": ["housing.emergency_shelter"],
+    "food_needed_today": ["food.prepared_meals"],
+    "ongoing_food_support": ["food.pantry"],
+    "medication_prescription_help": ["medical.prescriptions"],
+    "at_risk_of_losing_housing": ["housing.rent_eviction_help"],
+    "utilities_bills_help": ["utilities.bill_assistance"],
+    "transportation_needed": ["transportation.assistance"],
+    "substance_use_support": ["substance_use.treatment"],
+    "legal_id_documents": ["legal.identity_documents"],
+    "hygiene_clothing_supplies": ["essentials.clothing_supplies"],
+    "child_family_support": ["family.youth_parenting"],
+    "employment_help": ["employment.training_search"],
+    "senior_support": ["care.adult_day", "care.home"],
+    "disability_accessibility_need": ["disability.independent_living"],
+    "language_immigration_support": ["immigration.support", "language.interpretation"],
+    "general_resource_navigation": ["navigation.case_management"],
+}
+
+
+def questionnaire_priorities(answers):
+    from lifeline_core.repository import directory
+    from lifeline_core.ranking import coordinates, rank
+    from lifeline_core.schemas import Extraction
+
+    repo = directory()
+    keys = derive_user_tags(answers)["active_keys"]
+    profile = build_search_profile(answers, keys)
+    point = coordinates({"latitude": profile["user_lat"], "longitude": profile["user_lng"]})
+    context = " ".join(USER_TAGS[key]["label"] for key in keys)
+    groups = []
+    for key in keys:
+        services = QUESTION_SERVICES.get(key, [])
+        if key == "medical_care_needed":
+            services = [service for answer, service in (("medical_care", "medical.general"),
+                        ("mental_health_support", "mental_health.clinical")) if answer in answers["health_support"]]
+        needs = ["need:" + service for service in services]
+        extraction = Extraction(needs=needs, urgency="unknown", location=None, constraints=[],
+                                safety="clear", language="en", follow_up=[], out_of_scope=False)
+        entries = {need: [] for need in needs}
+        rank(repo, extraction, context, priority_lists=entries, origin_point=point,
+             max_miles=profile["max_miles"] if point else None)
+        for need, sources in entries.items():
+            records = []
+            for source in sources:
+                record = repo.records[source["resource_id"]]
+                records.append({**record, **source, "reason": record["evidence"][need]["context"][:240]})
+            label = {"need:medical.general": "Medical care", "need:mental_health.clinical": "Mental health care",
+                     "need:care.adult_day": "Adult day services", "need:care.home": "Home care",
+                     "need:immigration.support": "Immigration support", "need:language.interpretation": "Interpretation services"}
+            groups.append({"label": label.get(need, USER_TAGS[key]["label"]), "resources": records})
+    return groups

@@ -15,11 +15,11 @@
       <a href="{% url 'questionnaire' %}">Start the questionnaire <span aria-hidden="true">→</span></a>
     </section>
     <section class="help-path">
-      <h2>MCP resource search</h2>
-      <p>Choose a service or describe what you need. The MCP server finds up to ten matching resources.</p>
-      <a href="{% url 'mcp_search' %}">Search with MCP <span aria-hidden="true">→</span></a>
+      <h2>Search in your own words</h2>
+      <p>Type or say what’s going on, just as you’d tell someone. We’ll look for local services that may help.</p>
+      <a href="{% url 'mcp_search' %}">Describe what you need <span aria-hidden="true">→</span></a>
     </section>
   </div>
+  {% include "partials/page_activity.html" with page_key='guided' %}
 </main>
-{% include 'partials/page_activity.html' with page_key='guided' %}
 {% endblock %}

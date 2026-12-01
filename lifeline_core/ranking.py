@@ -73,9 +73,9 @@ def provider_location(record):
     return tuple(re.sub(r'\W+', '', str(record.get(k, '')).casefold()) for k in ('name', 'address'))
 
 
-def rank(directory, extraction, text, limit=10, constraint_scopes=None, priority_lists=None):
+def rank(directory, extraction, text, limit=10, constraint_scopes=None, priority_lists=None, origin_point=None, max_miles=None):
     query = query_matcher(normalize(text.replace('’', "'")))
-    origin, origin_label = origin_for(directory, extraction.location)
+    origin, origin_label = (origin_point, "your supplied location") if origin_point else origin_for(directory, extraction.location)
     constraint_scopes = constraint_scopes or {}
     requirements = {
         need: [c for c in extraction.constraints
@@ -89,6 +89,8 @@ def rank(directory, extraction, text, limit=10, constraint_scopes=None, priority
         if point is None or miles(point, (39.2904, -76.6122)) > 35:
             continue
 
+        if max_miles is not None and miles(point, origin) > max_miles:
+            continue
         supported = []
         for need in requirements:
             fact = r['evidence'].get(need)

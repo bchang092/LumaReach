@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {JSDOM}=require('../.local/ui-tests/node_modules/jsdom');
-test('rendered map subtype filter, reset and reliability sidebar',()=>{
+test('rendered map category filter, reset and reliability sidebar',()=>{
  const html=execFileSync('.venv/bin/python',['-B','-c',`import os,io,contextlib
 os.environ.setdefault('DJANGO_SETTINGS_MODULE','BmoreLline.settings')
 import django
@@ -19,13 +19,21 @@ print(r.content.decode())`],{encoding:'utf8',maxBuffer:15000000});
  w.L={map:()=>map,control:{zoom:()=>({addTo(){}})},tileLayer:()=>({addTo(){}}),layerGroup:()=>layer,divIcon:x=>x,marker:(pos,opts)=>({on(event,fn){this.click=fn;},addTo(){markers.push(this);}})};
  w.fetch=async()=>({ok:true,json:async()=>({count:1341})});
  for(const script of w.document.querySelectorAll('script'))if(!script.src&&script.type!=='application/json')w.eval(script.textContent);
- const select=w.document.querySelector('#serviceFilter');
- assert.ok(select.options.length>30);
- assert.equal(markers.length,1341);
- select.value='need:food.prepared_meals';select.dispatchEvent(new w.Event('change',{bubbles:true}));
- assert.ok(markers.length>0&&markers.length<20);
- assert.ok(w.document.querySelector('#resetBtn').classList.contains('active'));
+ const doc=w.document;
+ assert.equal(doc.querySelector('#serviceFilter'),null);
+ assert.equal(doc.querySelector('footer'),null);
+ const total=markers.length;
+ doc.querySelector('#categoryTags .filter-pill').click();
+ assert.ok(markers.length>0 && markers.length<total);
+ const filtered=markers.length;
+ doc.querySelector('#map').click();
+ assert.equal(doc.querySelector('#filterToggle').getAttribute('aria-expanded'),'false');
+ assert.ok(!doc.querySelector('.map-toolbar').classList.contains('is-hidden'));
+ doc.querySelector('#filterToggle').click();
+ assert.equal(doc.querySelector('#filterToggle').getAttribute('aria-expanded'),'true');
+ doc.querySelector('#filterHide').click();
+ assert.equal(markers.length,filtered);
  markers[0].click();assert.match(w.document.querySelector('#sidebar').textContent,/\/100/);
- w.document.querySelector('#resetBtn').click();assert.equal(select.value,'');assert.equal(markers.length,1341);
+ w.document.querySelector('#resetBtn').click();assert.equal(markers.length,total);
  dom.window.close();
 });

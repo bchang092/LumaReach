@@ -34,8 +34,9 @@
   function selectedChoices(){return choices.filter(button=>button.getAttribute('aria-pressed')==='true');}
   function updateCount(){
     const n=selectedChoices().length;
-    document.querySelector('#choice-count').textContent=n ? n+' need'+(n===1?'':'s')+' selected':'Nothing selected yet';
+    document.querySelector('#choice-count').textContent=n ? n+' need'+(n===1?'':'s')+' selected':(text.value.trim()?'Using your description':'Nothing selected yet');
   }
+  text.addEventListener('input',updateCount);
   for(const button of choices)button.addEventListener('click',()=>{
     button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true');updateCount();
   });
@@ -49,7 +50,6 @@
     showContacts(data.crisis_resources,'Get immediate support / Ayuda inmediata','crisis');
     if(data.priorities?.length) renderPriorities(data);
     else for(const match of data.matches)results.append(resourceCard(match));
-    if(data.route!=='crisis')showContacts(data.fallback_resources,'Need more help?','fallback');
     if(data.priorities?.length||data.crisis_resources.length){results.focus();results.scrollIntoView({behavior:'auto',block:'start'});}
   }
   function resourceCard(match){
@@ -110,7 +110,7 @@
     results.append(el('h2','Your help priorities','priority-title'),el('p','Click or tap a priority below to see its resources.','priority-sub'));
     const total=data.priorities.length, found=data.priorities.filter(p=>p.sources.length).length;
     const pills=el('div','','priority-stats');
-    pills.append(el('span',total+' need'+(total===1?'':'s'),'pill'),el('span',found+' with places to contact','pill has'),el('span',(total-found)+' still searching','pill empty'));
+    pills.append(el('span',total+' need'+(total===1?'':'s'),'pill'),el('span',found+' with places to contact','pill has'),el('span',(total-found)+' without matches','pill empty'));
     results.append(pills);
     const list=el('ol','','priorities');
     for(const [index,priority] of data.priorities.entries()){
@@ -125,12 +125,12 @@
       const caret=el('i','','caret');caret.append(icon('down'));
       summary.type='button';content.id='priority-'+index;
       summary.setAttribute('aria-controls',content.id);
-      summary.append(el('span',String(index+1),'rank'),tile,title,el('span',count?count+' to contact':'No matches yet',count?'pill has':'pill empty'),caret);
+      summary.append(el('span',String(index+1),'rank'),tile,title,el('span',count?count+' to contact':'No results found',count?'pill has':'pill empty'),caret);
       item.classList.toggle('no-matches',!count);
       function fill(){
         if(content.childElementCount)return;
         if(!count){
-          const box=el('div',"We haven't confirmed a place for this yet. Know one?",'empty-box');
+          const box=el('div',"No results found.",'empty-box');
           box.append(link('Suggest a resource',document.querySelector('#main').dataset.feedbackUrl));content.append(box);
         }
         for(const [i,source] of priority.sources.entries()){
@@ -155,7 +155,7 @@
     const selected = selectedChoices().map(button=>button.value);
     if (!selected.length && !text.value.trim()) {
       status.textContent = 'Choose a service or add your own words to search.';
-      form.querySelector('[name=service]').focus();
+      text.focus();
       return;
     }
     requestController?.abort();const controller=new AbortController();requestController=controller;
@@ -165,7 +165,7 @@
     finally{if(version===generation)submit.disabled=false;}
   });
   function clearPrivate(){generation++;requestController?.abort();cancelVoice();listening=false;prefix='';form.reset();choices.forEach(b=>b.setAttribute('aria-pressed','false'));updateCount();text.value='';location.value='';results.replaceChildren();questions.replaceChildren();submit.disabled=false;}
-  document.querySelector('#clear').addEventListener('click',()=>{clearPrivate();status.textContent='Your search has been cleared.';form.querySelector('[name=service]').focus();});
+  document.querySelector('#clear').addEventListener('click',()=>{clearPrivate();status.textContent='Your search has been cleared.';text.focus();});
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
   const voiceStatus=document.querySelector('#voice-status');
   const mediaType=['audio/webm','audio/mp4'].find(type=>window.MediaRecorder?.isTypeSupported(type));
@@ -197,7 +197,7 @@
             const response=await fetch('/api/transcribe/?language='+language,{method:'POST',headers:{'Content-Type':mediaType,'X-CSRFToken':csrf},body:blob,credentials:'same-origin',cache:'no-store',signal:upload.signal});
             const data=await response.json();if(!response.ok)throw new Error(data.error||'Voice unavailable. Please type.');
             if(version!==voiceVersion)return;
-            text.value=(prefix+data.text).slice(0,text.maxLength);voiceStatus.textContent='Review and edit your words before searching.';
+            text.value=(prefix+data.text).slice(0,text.maxLength);updateCount();voiceStatus.textContent='Review and edit your words before searching.';
           }catch(error){if(version===voiceVersion&&error.name!=='AbortError')voiceStatus.textContent=error.message||'Voice unavailable. Please type.';}
           finally{if(version===voiceVersion)idleVoice();}
         };
@@ -212,7 +212,7 @@
     let permissionPending=false;
     cancelVoice=()=>{permissionPending=false;listening=false;recognition.abort();idleVoice();voiceStatus.textContent='';};
     recognition.onstart=()=>{if(!permissionPending){recognition.abort();return;}permissionPending=false;listening=true;mic.textContent='Stop listening';mic.setAttribute('aria-pressed','true');voiceStatus.textContent='Listening. Your words will appear above for you to edit.';};
-    recognition.onresult=event=>{if(!listening)return;let words='';for(let i=0;i<event.results.length;i++){if(event.results[i].isFinal)words+=event.results[i][0].transcript+' ';}text.value=(prefix+words).slice(0,text.maxLength);};
+    recognition.onresult=event=>{if(!listening)return;let words='';for(let i=0;i<event.results.length;i++){if(event.results[i].isFinal)words+=event.results[i][0].transcript+' ';}text.value=(prefix+words).slice(0,text.maxLength);updateCount();};
     recognition.onend=()=>{permissionPending=false;idleVoice();if(!voiceStatus.textContent.includes('could not'))voiceStatus.textContent='Review and edit your words before searching.';};
     recognition.onerror=()=>{permissionPending=false;idleVoice();voiceStatus.textContent='Voice could not start. Check microphone permission or type instead.';};
     mic.addEventListener('click',()=>{if(listening){recognition.stop();return;}prefix=text.value+(text.value?' ':'');recognition.lang=document.querySelector('#voice-language').value;permissionPending=true;listening=true;try{recognition.start();}catch{permissionPending=false;idleVoice();voiceStatus.textContent='Please type while voice is unavailable.';}});

@@ -27,11 +27,16 @@ async def run():
                     return json.loads(result.content[0].text)
                 selected = {'selected_needs': ['need:food.pantry']}
                 choice_result = data(await session.call_tool('find_resources', selected))
-                assert choice_result['matches'] and choice_result == find_resources(**selected, use_llm=False)
+                assert choice_result['matches'] and choice_result == find_resources(**selected, use_llm=False, direct_search=True)
                 cases=['Need groceries from a food pantry','I want to kill myself tonight','help','Need a job and bus help','Need groceries without ID','Necesito comida ni cocina']
                 for text in cases:
                     result=data(await session.call_tool('find_resources',{'need_text':text}))
-                    assert result==find_resources(text,use_llm=False)
+                    assert result==find_resources(text,use_llm=False,direct_search=True)
+                healthcare = data(await session.call_tool('find_resources', {
+                    'need_text': "i don't have health care", 'location': '21218'}))
+                assert healthcare['route'] == 'matches' and healthcare['questions'] == []
+                assert healthcare['matches'][0]['matched_needs'] == ['need:medical.general']
+                assert '21218' in healthcare['matches'][0]['distance_origin']
                 assert data(await session.call_tool('get_resource',{'resource_id':87}))['name']=='Trinity Presbyterian Church'
                 assert 'error' in data(await session.call_tool('get_resource',{'resource_id':999999}))
                 assert len(data(await session.call_tool('list_tags',{}))['tags'])==112

@@ -1,4 +1,4 @@
-.home-design, .page-pulse[data-page="home"] {
+.home-design {
   --bg:#0d131c; --card:#111923; --preview:#121a24; --accent:#5eead4;
   --tint:#0f1d1c; --tint-border:#1f3b37; --badge:#16302c;
   --text:#f1f5f9; --text-3:#a3aebd; --text-4:#8b96a5; --border:#1e2733; --border-strong:#2f3b4a;
@@ -71,8 +71,7 @@
 .partner li:before { content:counter(step); display:grid; place-items:center; flex:0 0 36px; height:36px; background:var(--badge); color:var(--accent); border-radius:50%; font:600 18px var(--heading); }
 .home-footer { padding-block:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; color:var(--text-4); font-size:14px; }
 .home-footer nav { display:flex; gap:20px; }.home-footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--text-3); }
-.page-pulse[data-page="home"]:not([hidden]) { background:var(--card); color:var(--text-3); border-top:1px solid var(--border); font-family:Inter,sans-serif; }
-.page-pulse[data-page="home"] button,.progress button { min-height:44px; min-width:44px; }
+.progress button { min-height:44px; min-width:44px; }
 .progress { right:4px; gap:0; }.progress button { display:grid; place-items:center; }
 @media(max-width:899px) {
   .path-grid,.partner { grid-template-columns:minmax(0,1fr); }

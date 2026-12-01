@@ -15,7 +15,7 @@ from lifeline_core.repository import directory
 from lifeline_core.service import find_resources as match
 from map.recommendation_feedback import submit_feedback as save_feedback
 
-mcp=FastMCP(DISPLAY_NAME,instructions='Source-grounded directory triage. Crisis responses override normal matching. Never invent resources or interpret missing eligibility evidence as eligibility. Comments are discarded, not stored.')
+mcp=FastMCP(DISPLAY_NAME,instructions='Source-grounded directory triage. Return search results directly without asking follow-up questions. Crisis responses override normal matching. Never invent resources or interpret missing eligibility evidence as eligibility. Comments are discarded, not stored.')
 READ=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=False)
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,openWorldHint=True))
@@ -23,12 +23,14 @@ def find_resources(need_text: Annotated[str, Field(max_length=MAX_NEED_TEXT_LENG
                    limit: Annotated[int, Field(ge=1, le=10, strict=True)]=10,
                    use_llm: bool | None=None,
                    selected_needs: Annotated[list[ServiceChoice], Field(max_length=8)] | None=None) -> dict:
-    """Find up to 10 grounded resources ranked by service fit, ask up to two questions, or return crisis contacts.
+    """Find up to 10 grounded resources ranked by service fit, return no results, or return crisis contacts.
     Use selected_needs for a choice-only search. Free text is optional.
     constraints: [{kind:cost|insurance|language|age|hours|documents|accessibility|access|food|service_area, value:string, hard:bool}].
     Resource searches use local keyword matching.
     """
-    try: return match(need_text,location,constraints,limit=limit,selected_needs=selected_needs,use_llm=False)
+    try:
+        return match(need_text, location, constraints, limit=limit, selected_needs=selected_needs,
+                     use_llm=False, direct_search=True)
     except Exception: return {'error':'Could not process this request. Check input or try the website map.'}
 
 @mcp.tool(annotations=READ)

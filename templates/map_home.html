@@ -34,7 +34,7 @@
       -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
-    #map { height: calc(100vh - var(--header-h)); width: 100%; }
+    #map { isolation: isolate; height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); width: 100%; }
 
     /* Toolbar with collapsible filters */
     .map-toolbar {
@@ -179,10 +179,7 @@
       background: rgba(148,163,184,0.12); border: 1px solid var(--border); color: #cbd5e1; margin: 0 8px 10px 0; }
     .field { margin: 10px 0; color: #cbd5e1; }
     .label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px; }
-    .link-btn { display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #081018; font-weight: 800; text-decoration: none; border-radius: 12px; padding: 10px 14px; margin-top: 8px;
-      box-shadow: 0 6px 16px rgba(56,189,248,0.25), 0 4px 10px rgba(16,185,129,0.20); }
+
 
     @media (max-width: 640px) {
       .map-toolbar {
@@ -210,9 +207,9 @@
       .sidebar-header { padding: 18px 20px 14px; }
       .sidebar-header::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.45); transform: translateX(-50%); }
       .sidebar-body { padding: 16px 20px 24px; }
-      .link-btn { min-height: 48px; width: 100%; justify-content: center; }
+
     }
-    .sidebar{width:min(660px,55vw);background:#0c1a25;border-left-color:rgba(53,214,192,.22);box-shadow:-40px 0 90px rgba(0,0,0,.55);transition:transform 260ms cubic-bezier(.2,.8,.2,1)}.sidebar-header{padding:34px 44px 24px;background:#0c1a25;border-bottom-color:rgba(125,211,252,.10)}.sidebar-title{font:500 32px/1.06 "Space Grotesk",sans-serif;letter-spacing:-.03em}.sidebar-close{height:38px;padding:9px 17px;border-radius:999px;flex:0 0 auto}.sidebar-body{padding:30px 44px 26px}.sidebar .field:first-child{padding-bottom:22px;border-bottom:1px solid rgba(125,211,252,.10)}.sidebar .field{font-size:14.5px;line-height:1.6}.sidebar .label{color:#5d7889;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}.sidebar .link-btn{margin-top:auto;min-height:48px;border-radius:10px}.sidebar a{color:#e8f1f5}@media(max-width:860px){.sidebar{width:100%;max-height:88vh}.sidebar-header{padding:28px 24px 18px}.sidebar-body{padding:24px}.sidebar .link-btn{width:100%;justify-content:center}}
+    .sidebar{width:min(660px,55vw);background:#0c1a25;border-left-color:rgba(53,214,192,.22);box-shadow:-40px 0 90px rgba(0,0,0,.55);transition:transform 260ms cubic-bezier(.2,.8,.2,1)}.sidebar-header{padding:34px 44px 24px;background:#0c1a25;border-bottom-color:rgba(125,211,252,.10)}.sidebar-title{font:500 32px/1.06 "Space Grotesk",sans-serif;letter-spacing:-.03em}.sidebar-close{height:38px;padding:9px 17px;border-radius:999px;flex:0 0 auto}.sidebar-body{padding:30px 44px 26px}.sidebar .field:first-child{padding-bottom:22px;border-bottom:1px solid rgba(125,211,252,.10)}.sidebar .field{font-size:14.5px;line-height:1.6}.sidebar .label{color:#5d7889;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}.sidebar a{color:#e8f1f5}@media(max-width:860px){.sidebar{width:100%;max-height:88vh}.sidebar-header{padding:28px 24px 18px}.sidebar-body{padding:24px}}
   </style>
 </head>
 <body>{% include "partials/site_header.html" %}<style>
@@ -234,7 +231,7 @@
   @media(max-width:860px){ .map-toolbar{top:calc(var(--header-h) + 12px);height:auto;max-height:calc(100vh - var(--header-h) - 24px);width:250px}.sidebar{top:auto;bottom:0;height:min(88vh,620px);max-height:calc(100vh - var(--header-h));width:100%} }
 </style>
 
-  <style>.sidebar .link-btn{min-height:48px;border-radius:10px;box-shadow:none}.sidebar a{color:#e8f1f5}.sheet-eyebrow{margin-bottom:12px;color:#35d6c0;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase}.sheet-address{padding-bottom:20px;border-bottom:1px solid rgba(125,211,252,.10)}.sheet-address a{display:block;margin-top:7px;color:#e8f1f5;font-size:15px;line-height:1.5;text-decoration:none}.sheet-pair{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;padding:20px 0;border-bottom:1px solid rgba(125,211,252,.10)}.sheet-field a{color:#e8f1f5;text-decoration:none}.sheet-reliability{padding:20px 0}.meter-row{display:flex;align-items:center;gap:14px;margin-top:9px;color:var(--tier);font-size:14px}.reliability-meter{display:flex;gap:5px}.reliability-meter i{width:28px;height:3px;background:rgba(125,211,252,.16)}.reliability-meter i.on{background:var(--tier)}.sheet-notes p{margin:8px 0 20px;padding-left:16px;border-left:2px solid rgba(125,211,252,.14);color:#8ba3b2;font-size:13.5px;line-height:1.7}.sheet-footer{position:sticky;bottom:-26px;display:flex;gap:12px;flex-wrap:wrap;margin:0 -44px -26px;padding:22px 44px;background:rgba(10,20,29,.96);border-top:1px solid rgba(125,211,252,.10)}.site-btn{min-height:48px;padding:14px 20px;border:1px solid rgba(125,211,252,.22);border-radius:10px;color:#c7dbe5;text-decoration:none;font-size:14px}@media(max-width:860px){.sheet-pair{grid-template-columns:1fr}.sheet-footer{margin:0 -24px -24px;padding:18px 24px;display:grid}.site-btn{text-align:center}}</style>
+  <style>.sidebar a{color:#e8f1f5}.sheet-eyebrow{margin-bottom:12px;color:#35d6c0;font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase}.sheet-address{padding-bottom:20px;border-bottom:1px solid rgba(125,211,252,.10)}.sheet-address a{display:block;margin-top:7px;color:#e8f1f5;font-size:15px;line-height:1.5;text-decoration:none}.sheet-pair{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;padding:20px 0;border-bottom:1px solid rgba(125,211,252,.10)}.sheet-field a{color:#e8f1f5;text-decoration:none}.sheet-reliability{padding:20px 0}.meter-row{display:flex;align-items:center;gap:14px;margin-top:9px;color:var(--tier);font-size:14px}.reliability-meter{display:flex;gap:5px}.reliability-meter i{width:28px;height:3px;background:rgba(125,211,252,.16)}.reliability-meter i.on{background:var(--tier)}.sheet-notes p{margin:8px 0 20px;padding-left:16px;border-left:2px solid rgba(125,211,252,.14);color:#8ba3b2;font-size:13.5px;line-height:1.7}@media(max-width:860px){.sheet-pair{grid-template-columns:1fr}}</style>
   <style>.map-toolbar{display:flex;flex-direction:column;padding:0;overflow:hidden}.toolbar-row{padding:24px 26px 18px;grid-template-columns:1fr auto}.toolbar-row::before{content:"SEARCH";grid-column:1;color:#5d7889;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em}.toolbar-row input{grid-column:1;border-bottom:1px solid rgba(125,211,252,.18);padding:0 0 11px;font:400 14px "IBM Plex Sans",sans-serif}.toolbar-row #resetBtn{grid-column:2;grid-row:1;color:#35d6c0}.toolbar-row #filterToggle,.toolbar-row #filterHide{display:none}.filters-panel,.filters-panel.open{display:flex;flex:1;flex-direction:column;margin:0;overflow-y:auto}.filter-section{margin:0}.filter-section-label{display:none}.tag-container{display:block}.rail__grouphd{display:flex;align-items:baseline;justify-content:space-between;padding:20px 26px 10px}.rail__label{color:#5d7889;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}.rail__all{border:0;background:none;padding:0;color:#35d6c0;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em;cursor:pointer}.opt,.filter-pill,.pill{display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:11px;width:100%;margin:0;padding:12px 20px 12px 22px;border:0;border-left:2px solid rgba(125,211,252,.12);border-radius:0;background:transparent;box-shadow:none;color:#8ba3b2;font:400 13px/1.35 "IBM Plex Sans",sans-serif;letter-spacing:normal;text-transform:none;text-align:left}.opt:hover{color:#c7dbe5;border-left-color:rgba(125,211,252,.30)}.opt.active{background:transparent;border-left-color:#35d6c0;color:#fff}.opt__dot{width:8px;height:8px;border-radius:50%}.opt__count{color:#3f5766;font:500 10px "IBM Plex Mono",monospace}.opt--reliability{grid-template-columns:1fr auto}.rail__safety{padding:16px 26px 20px;border-top:1px solid rgba(125,211,252,.10)}.rail__safety p{margin:0;padding-left:14px;border-left:2px solid #f87171;color:#d8c0c0;font:400 12px/1.6 "IBM Plex Sans",sans-serif}</style>
   <style>
   .map-toolbar{position:absolute;left:24px;top:calc(var(--header-h) + 24px);z-index:1200;width:470px;max-width:calc(100% - 48px);height:auto;padding:0;overflow:visible;background:none;border:0;box-shadow:none}.toolbar-row{display:flex;height:52px;padding:0;background:rgba(12,26,37,.94);border:1px solid rgba(125,211,252,.16);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.32);overflow:hidden}.toolbar-row::before{display:none}.toolbar-row input{flex:1;min-width:0;grid-column:auto;border:0;border-right:1px solid rgba(125,211,252,.10);padding:0 18px;font:400 13.5px "IBM Plex Sans",sans-serif}.toolbar-row button{display:flex!important;align-items:center;gap:8px;min-height:0;padding:0 16px;border:0;border-right:1px solid rgba(125,211,252,.10);background:none;color:#8ba3b2;font:500 9.5px "IBM Plex Mono",monospace;letter-spacing:.14em}.toolbar-row button:last-child{border-right:0}.toolbar-row #filterToggle{grid-column:auto}.toolbar-row #filterToggle.open{background:rgba(53,214,192,.10);color:#35d6c0}.toolbar-row #resetBtn.active{color:#35d6c0}.filters-panel{display:none!important}.filters-panel.open{display:block!important;position:absolute;top:60px;left:0;right:0;margin:0;background:rgba(12,26,37,.97);border:1px solid rgba(125,211,252,.16);border-radius:10px;box-shadow:0 18px 44px rgba(0,0,0,.40);overflow:hidden;backdrop-filter:blur(8px);animation:fbDrop 180ms cubic-bezier(.2,.8,.2,1)}@keyframes fbDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}.filter-section{margin:0}.filter-section-label{display:none}.tag-container{display:grid;grid-template-columns:1fr 1fr;max-height:300px;overflow-y:auto}.rail__grouphd{grid-column:1/-1;padding:18px 20px 14px;border-bottom:1px solid rgba(125,211,252,.10)}.opt,.filter-pill,.pill{min-height:0;padding:12px 16px 12px 18px;border-bottom:1px solid rgba(125,211,252,.08)}#reliabilityTags{display:flex;flex-wrap:wrap;gap:10px;max-height:none;padding:14px 20px;border-top:1px solid rgba(125,211,252,.10)}#reliabilityTags .rail__grouphd{width:100%;padding:0;border:0}#reliabilityTags .opt{display:inline-flex;width:auto;padding:0;border:0;background:none;color:#8ba3b2;font:400 12.5px "IBM Plex Sans",sans-serif}#reliabilityTags .opt.active{color:#35d6c0}.rail__safety{position:fixed;left:24px;bottom:22px;z-index:1100;width:300px;padding:14px 16px 14px 14px;background:rgba(12,26,37,.94);border:1px solid rgba(125,211,252,.14);border-left:2px solid #f87171;border-radius:8px;backdrop-filter:blur(8px)}.rail__safety::after{content:"×";position:absolute;right:8px;top:5px;color:#8ba3b2;cursor:pointer}.map-toolbar.is-hidden{width:44px;max-width:44px}.map-toolbar.is-hidden .toolbar-row{width:44px}.map-toolbar.is-hidden input,.map-toolbar.is-hidden #resetBtn,.map-toolbar.is-hidden #filterHide{display:none!important}.map-toolbar.is-hidden #filterToggle{width:44px;padding:0;justify-content:center;font-size:0}.map-toolbar.is-hidden #filterToggle::after{content:"☰";font-size:16px}.map-toolbar.is-hidden .filters-panel{display:none!important}@media(max-width:860px){.map-toolbar{left:12px;right:12px;top:calc(var(--header-h) + 12px);width:auto;max-width:none}.toolbar-row #resetBtn,.toolbar-row #filterHide{display:none!important}.tag-container{grid-template-columns:1fr}.rail__safety{left:12px;right:12px;bottom:16px;width:auto}.filters-panel.open{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:14px 14px 0 0;max-height:78vh;overflow:auto}.opt,.filter-pill,.pill{min-height:44px}}</style>
@@ -253,7 +250,7 @@
     <div class="toolbar-row">
       <input id="searchInput" type="text" placeholder="Search address or name of service" aria-label="Search" />
       <button id="resetBtn" type="button">Reset</button>
-      <button id="filterToggle" class="filter-toggle" type="button" aria-label="Toggle filters">Filters</button>
+      <button id="filterToggle" class="filter-toggle" type="button" aria-label="Toggle filters" aria-controls="filtersPanel">Filters</button>
       <button id="filterHide" class="filter-hide" type="button" aria-label="Hide filters">Hide</button>
     </div>
     <div id="filtersPanel" class="filters-panel">
@@ -265,11 +262,6 @@
         <div class="filter-section-label">Reliability</div>
         <div id="reliabilityTags" class="tag-container" aria-label="Filter by reliability"></div>
       </div>
-      <div style="padding:16px 20px;border-top:1px solid rgba(125,211,252,.12)">
-        <label for="serviceFilter" style="display:block;color:#c7dbe5;margin-bottom:8px">Specific service</label>
-        <select id="serviceFilter" style="width:100%;min-height:44px;background:#0c1a25;color:#e8f1f5;border:1px solid #52727f;border-radius:8px;padding:8px"><option value="">All services</option></select>
-        <p style="font-size:12px;color:#9db6c4">Service filters show reviewed listings. Confirm eligibility and availability with the provider.</p>
-      </div>
       {% include "partials/page_activity.html" with page_key="map" %}
 <div class="legend" id="legend"></div>
     </div>
@@ -279,12 +271,16 @@
   <div id="map" role="application" aria-label="Resource map"></div>
 
   <!-- Sidebar -->
-  <aside id="sidebar" class="sidebar" aria-hidden="true">
+  <aside id="sidebar" class="sidebar" aria-labelledby="sidebar-title" aria-hidden="true">
     <div class="sidebar-header">
       <h3 class="sidebar-title" id="sidebar-title">Details</h3>
       <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close details">Close</button>
     </div>
     <div class="sidebar-body" id="sidebar-body"></div>
+    <div class="sheet-actions">
+      <a id="map-directions" class="sheet-action primary" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      <a id="map-website" class="sheet-action" target="_blank" rel="noopener noreferrer" hidden>Visit site</a>
+    </div>
   </aside>
 
   <!-- Embed backend data -->
@@ -511,7 +507,7 @@
         ? `<div class="sheet-field"><span class="label">Phone</span><a href="tel:${r.phone_number}">${r.phone_number}</a></div>`
         : "";
       const hoursHtml = r.days
-        ? `<div class="sheet-field"><span class="label">Hours / Availability</span><div>${r.days}</div></div>`
+        ? `<div class="sheet-field"><span class="label">Hours / Availability</span><div class="sheet-hours"></div></div>`
         : "";
 
       sidebarTitleEl.textContent = r.name || "Unnamed resource";
@@ -519,14 +515,23 @@
         <div class="sheet-eyebrow">${r.category || 'Uncategorized'}</div>
         ${r.description ? `<div class="sheet-notes"><span class="label">Description</span><p>${r.display_description || r.description}</p></div>` : ""}
         ${r.address ? `<div class="sheet-address"><span class="label">Address</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}" target="_blank" rel="noopener noreferrer">${r.address}</a></div>` : ""}
-        <div class="sheet-pair">${phoneHtml}${hoursHtml}</div>
+        ${phoneHtml || hoursHtml ? `<div class="sheet-pair">${phoneHtml}${hoursHtml}</div>` : ""}
         ${r.restrictions ? `<div class="sheet-pair"><div class="sheet-field" style="grid-column:1 / -1"><span class="label">Restrictions</span><div>${r.restrictions}</div></div></div>` : ""}
         ${r.link ? `<div class="sheet-pair"><div class="sheet-field" style="grid-column:1 / -1;overflow-wrap:anywhere"><span class="label">Website</span><a href="${r.link}" target="_blank" rel="noopener noreferrer">${r.link}</a></div></div>` : ""}
         <div class="sheet-reliability"><span class="label">Reliability</span><div class="meter-row" style="--tier:${reliabilityMeta.color}"><div class="reliability-meter">${meter}</div><span>${reliabilityMeta.label}${Number.isFinite(r.reliability_score) ? ` · ${r.reliability_score.toFixed(1)}/100` : ""}</span></div></div>
         ${r.condensed_reliability_description ? `<div class="sheet-notes"><span class="label">Reliability Notes</span><p>${r.condensed_reliability_description}</p></div>` : ""}
-        <div class="sheet-footer"><a class="link-btn" href="${gmaps}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>${r.link ? `<a class="site-btn" href="${r.link}" target="_blank" rel="noopener noreferrer">Visit site</a>` : ""}</div>
       `;
 
+      if (r.days) {
+        const hours = sidebarBodyEl.querySelector('.sheet-hours');
+        hours.textContent = String(r.days).replace(/;\s*(?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b)/gi, '\n');
+      }
+      document.getElementById('map-directions').href = gmaps;
+      const website = document.getElementById('map-website');
+      website.hidden = !r.link;
+      if (r.link) website.href = r.link;
+      else website.removeAttribute('href');
+      sidebarBodyEl.scrollTop = 0;
       sidebarEl.classList.add('open');
       sidebarEl.setAttribute('aria-hidden', 'false');
     }
@@ -578,14 +583,6 @@
     const searchInput = document.getElementById("searchInput");
     const resetBtn = document.getElementById("resetBtn");
 
-    const serviceFilter = document.getElementById("serviceFilter");
-    [...new Set(resources.flatMap(r=>r.tags||[]))].sort().forEach(tag=>{
-      const option=document.createElement('option');option.value=tag;
-      option.textContent=tag.replace('need:','').replace('.', ' · ').replaceAll('_',' ')+' ('+resources.filter(r=>(r.tags||[]).includes(tag)).length+')';
-      serviceFilter.append(option);
-    });
-    serviceFilter.addEventListener('change',applyFilters);
-
     function applyFilters() {
       const q = (searchInput.value || "").toLowerCase().trim();
       const useAllCats = activeCategories.size === 0;
@@ -597,7 +594,7 @@
         const inReliability = useAllReliability || activeReliability.has(reliabilityMeta.key);
         const text = `${r.name || ""} ${r.address || ""}`.toLowerCase();
         const matches = !q || text.includes(q);
-        return inCat && inReliability && matches && (!serviceFilter.value || (r.tags||[]).includes(serviceFilter.value));
+        return inCat && inReliability && matches;
       });
 
       closeSidebar();
@@ -607,27 +604,12 @@
     searchInput.addEventListener("input", applyFilters);
     resetBtn.addEventListener("click", () => {
       searchInput.value = "";
-      serviceFilter.value = "";
       activeCategories.clear();
       activeReliability.clear();
       updatePillStates();
       closeSidebar();
       addMarkers(resources);
     });
-
-    // ----- Filters toggle -----
-    const filterToggle = document.getElementById("filterToggle");
-    const filterHide = document.getElementById("filterHide");
-    const filtersPanel = document.getElementById("filtersPanel");
-
-    function openFilters() {
-      filtersPanel.classList.add("open");
-    }
-    function closeFilters() {
-      filtersPanel.classList.remove("open");
-    }
-
-    // The floating toolbar below owns filter-panel open/close state.
 
     // Initial state: all categories, all markers visible
     updatePillStates();
@@ -664,26 +646,72 @@
       .filters-panel.open{position:absolute!important;top:56px;bottom:auto;left:0;right:0;width:auto;max-height:calc(100vh - var(--header-h) - 88px);border-radius:10px;overflow-y:auto;transform:none;box-shadow:0 18px 44px rgba(0,0,0,.45)}
       .filter-scrim{display:none!important}.filter-sheet-head{display:none!important}body.filter-sheet-open{overflow:auto}
     }
+    .sidebar { box-sizing: border-box; overflow: hidden; color-scheme: dark; }
+    .sidebar-header { gap: 16px; flex: none; }
+    .sidebar-title { min-width: 0; overflow-wrap: anywhere; }
+    .sidebar-close { min-height: 44px; }
+    .sidebar-body { flex: 1; min-height: 0; overflow-wrap: anywhere; overscroll-behavior: contain; }
+    .sidebar .label { color: #94adba; margin-bottom: 6px; }
+    .sheet-field:only-child { grid-column: 1 / -1; }
+    .sheet-field { min-width: 0; }
+    .sheet-hours { white-space: pre-line; line-height: 1.55; }
+    .sidebar-body a { text-decoration: underline; text-decoration-color: #587480; text-underline-offset: 3px; }
+    .meter-row { flex-wrap: wrap; }
+    .sheet-actions {
+      display: flex; flex-wrap: wrap; gap: 10px; flex: none;
+      padding: 14px 44px max(14px, env(safe-area-inset-bottom));
+      background: #0c1a25; border-top: 1px solid #293e49;
+    }
+    .sheet-actions .sheet-action {
+      box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 8px 16px; border-radius: 9px; border: 1px solid #496474;
+      color: #e8f1f5; background: transparent; text-decoration: none;
+      font: 600 14px/1.35 "IBM Plex Sans", system-ui, sans-serif; text-align: center;
+    }
+    .sheet-actions .primary { background: #35d6c0; border-color: transparent; color: #082027; }
+    .sheet-actions .sheet-action:hover { border-color: #65ddcf; background: #18313c; }
+    .sheet-actions .primary:hover { background: #65ddcf; }
+    .sheet-actions [hidden] { display: none; }
+    .sidebar :focus-visible { outline: 2px solid #65ddcf; outline-offset: 2px; }
+    .toolbar-row input { box-sizing: border-box; }
+    @media (max-width: 860px) {
+      .sidebar-header { padding: 18px 20px 12px; }
+      .sidebar-title { font-size: clamp(20px, 5vw, 28px); }
+      .sidebar-body { padding: 16px 20px; }
+      .sheet-actions { padding-inline: 20px; }
+      .sheet-action { flex: 1 1 auto; }
+    }
+    .map-toolbar { --toolbar-offset: 24px; --panel-offset: 60px; }
+    @media (max-width: 860px) {
+      .map-toolbar { --toolbar-offset: 12px; --panel-offset: 56px; }
+    }
+    .map-toolbar .filters-panel.open {
+      box-sizing: border-box;
+      max-height: calc(100dvh - var(--header-h) - var(--toolbar-offset) - var(--panel-offset) - 92px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .filters-panel #categoryTags { max-height: none; overflow: visible; }
   </style>
-{% include "partials/sponsor_footer.html" %}
-</body>
 <script>
   (function () {
     const bar=document.querySelector('.map-toolbar'), panel=document.getElementById('filtersPanel'), toggle=document.getElementById('filterToggle'), hide=document.getElementById('filterHide'), reset=document.getElementById('resetBtn'), safety=document.querySelector('.rail__safety'), search=document.getElementById('searchInput');
     if (!bar || !panel || !toggle) return;
     const sheetHead=document.createElement('div');sheetHead.className='filter-sheet-head';sheetHead.innerHTML='<span class="filter-sheet-title">TYPE OF HELP</span><button class="filter-sheet-clear" type="button">CLEAR · RESET</button>';panel.prepend(sheetHead);
     const scrim=document.createElement('div');scrim.className='filter-scrim';document.body.append(scrim);
-    function refreshToolbar(){const selected=panel.querySelectorAll('.filter-pill.active').length+(document.getElementById('serviceFilter').value?1:0);toggle.innerHTML=`Filters <span class="caret">⌄</span>${selected?`<span class="fb__badge">${selected}</span>`:''}`;reset.classList.toggle('active',selected>0||search.value.length>0)}
-    panel.classList.add('open');
-    refreshToolbar();
+    function refreshToolbar(){const selected=panel.querySelectorAll('.filter-pill.active').length;toggle.innerHTML=`Filters <span class="caret">⌄</span>${selected?`<span class="fb__badge">${selected}</span>`:''}`;reset.classList.toggle('active',selected>0||search.value.length>0)}
+    open();
     function close(){panel.classList.remove('open');toggle.classList.remove('open');toggle.setAttribute('aria-expanded','false');scrim.classList.remove('open');document.body.classList.remove('filter-sheet-open')}
     function open(){panel.classList.add('open');panel.scrollTop=0;toggle.classList.add('open');toggle.setAttribute('aria-expanded','true');if(innerWidth<=640){scrim.classList.add('open');document.body.classList.add('filter-sheet-open')}refreshToolbar()}
-    toggle.addEventListener('click',event=>{event.stopImmediatePropagation();if(bar.classList.contains('is-hidden')){bar.classList.remove('is-hidden');localStorage.setItem('mapFiltersHidden','0');return}panel.classList.contains('open')?close():open()});
-    hide.addEventListener('click',()=>{bar.classList.add('is-hidden');close()});
+    toggle.addEventListener('click', () => panel.classList.contains('open') ? close() : open());
+    hide.addEventListener('click', () => { close(); toggle.focus(); });
     sheetHead.querySelector('button').addEventListener('click',()=>reset.click()); scrim.addEventListener('click',close);
     document.addEventListener('click',event=>{if(!bar.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});
-    document.getElementById('map').addEventListener('click',close);panel.addEventListener('click',()=>setTimeout(refreshToolbar,0));panel.addEventListener('change',refreshToolbar);reset.addEventListener('click',()=>setTimeout(refreshToolbar,0));search.addEventListener('input',refreshToolbar);addEventListener('resize',()=>{search.placeholder=innerWidth>1200?'Search address or name':'Search';panel.scrollTop=0;if(innerWidth>640){panel.classList.add('open');toggle.classList.add('open');toggle.setAttribute('aria-expanded','true');scrim.classList.remove('open');document.body.classList.remove('filter-sheet-open')}});search.placeholder=innerWidth>1200?'Search address or name':'Search';
+    document.getElementById('map').addEventListener('click',close);panel.addEventListener('click',()=>setTimeout(refreshToolbar,0));panel.addEventListener('change',refreshToolbar);reset.addEventListener('click',()=>setTimeout(refreshToolbar,0));search.addEventListener('input',refreshToolbar);const updatePlaceholder = () => { search.placeholder = innerWidth > 1200 ? 'Search address or name' : 'Search'; };
+    addEventListener('resize', updatePlaceholder);
+    updatePlaceholder();
     if(safety)safety.addEventListener('click',event=>{if(event.offsetX>safety.clientWidth-32)safety.style.display='none'});
   })();
 </script>
+</body>
 </html>

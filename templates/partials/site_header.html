@@ -3,7 +3,7 @@
 <style>
   :root{--header-h:72px}
   .site-header{position:sticky;top:0;z-index:1000;height:var(--header-h);box-sizing:border-box;background:var(--brand-bg);border-bottom:1px solid var(--brand-border);font-family:Inter,system-ui,sans-serif}
-  .site-header__inner{max-width:1360px;height:100%;margin:auto;padding:0 40px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .site-header__inner{width:100%;height:100%;padding:0 clamp(24px,3vw,48px);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px}
   .site-header__home{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none}
   .site-header__icon{display:block;flex:none;width:32px;height:auto}
   .site-header__mark{font:600 17px/1.2 "Space Grotesk",system-ui,sans-serif;color:var(--brand-heading)}

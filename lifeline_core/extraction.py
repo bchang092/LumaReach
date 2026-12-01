@@ -9,8 +9,8 @@ from .safety import normalize, safety_status
 
 # Independent intent rules support typed/voice typos and a useful outage path.
 RULES = {
- 'food.pantry': r'grocer\w*|pantr\w*|food bank|food box|vegetables|despensa',
- 'food.prepared_meals': r'nowhere to cook|(?:dont|do not) (?:really )?have anywhere to cook|no stove|no kitchen|no fridge|no tengo.*cocina|ni cocina|ready.to.eat|hot meal|eat now|comer hoy',
+ 'food.pantry': r'grocer\w*|pantr\w*|supermarket voucher|food cupboard|food bank|food box|vegetables|despensa',
+ 'food.prepared_meals': r'nowhere to cook|(?:dont|do not) (?:really )?have anywhere to cook|no stove|no kitchen|no fridge|no tengo.*cocina|ni cocina|ready.to.eat|soup kitchen|community kitchen|hot meal|eat now|comer hoy',
  'food.delivery': r'(bring|deliver\w*).{0,30}(food|meal)|food.{0,30}deliver|meals? delivered',
  'food.medically_tailored': r'diet.*doctor|medically tailored|medical diet',
  'pets.food_veterinary': r'(dog|cat|pet).{0,15}(food|vet)|food for my (dog|cat|pet)',
@@ -20,15 +20,15 @@ RULES = {
  'housing.supportive_transitional': r'sober housing|transitional housing|recovery housing',
  'housing.medical_lodging': r'(housing|stay|lodging).{0,45}(treatment|hopkins|hospital)',
  'housing.accessibility_modifications': r'ramp|home (adaptation|modification)',
- 'utilities.bill_assistance': r'\bbge\b|utilit\w*|electric\w*|shut.?off|pagar la luz|water bill|heat bill',
+ 'utilities.bill_assistance': r'\bbge\b|utilit\w*|electric\w*|shut.?off|pagar la luz|water bill|heat bill|gas bill|power bill',
  'medical.general': r'doctors? office|eye exam|regular doctor|(?:need|find(?:ing)?|see|visit|looking for)\s+(?:a |my )?doctor|doctors? appointment|primary care|clinic|medico',
  'medical.prescriptions': r'refill (?:my |a )?(?:medicine|medication)|prescription\w*|medicinas|medication refill',
  'medical.cost_assistance': r'(afford|pay|cost).{0,25}(prescription|medicine|medical)|prescriptions.{0,25}(afford|pay|cost)',
  'medical.dental': r'dentist|dental|tooth',
  'medical.equipment': r'wheelchair|medical equipment|walker',
- 'mental_health.clinical': r'\btherap\w*|(?<!financial )(?<!credit )(?<!debt )counsel\w*|anxiety|depress\w*|terapeuta|mental health',
+ 'mental_health.clinical': r'(?<!physical )(?<!occupational )\btherap\w*|(?<!housing )(?<!financial )(?<!credit )(?<!debt )counsel\w*|anxiety|depress\w*|terapeuta|mental health',
  'mental_health.peer_support': r'grief|support group|peer support',
- 'substance_use.treatment': r'addiction|rehab|substance use|drug treatment',
+ 'substance_use.treatment': r'addiction|(?<!physical )(?<!medical )\brehab\b|substance use|drug treatment',
  'substance_use.medications': r'suboxone|methadone|buprenorphine',
  'substance_use.harm_reduction': r'naloxone|narcan|safer supplies|harm reduction|needle exchange',
  'legal.assistance': r'lawyer|legal|evict\w*|asylum|abogado',
@@ -36,9 +36,9 @@ RULES = {
  'immigration.support': r'immigr\w*|inmigra\w*|asylum',
  'benefits.enrollment_navigation': r'\bsnap\b|food stamps|benefits|health insurance.*forms|insurance enrollment|apply.*medicaid',
  'employment.training_search': r'\bjob\w*\b|employment|work training|need.{0,30}work\b|trabajo',
- 'transportation.assistance': r'fare card|transit pass|\bbus\b|\bride\b|transport\w*',
- 'essentials.clothing_supplies': r'laundry|laundromat|diaper|panales|coat|clothing|hygiene|ropa',
- 'childcare.early_learning': r'childcare|child care|daycare|guarderia',
+ 'transportation.assistance': r'\btaxi(?:cab)?\b|paratransit|metro pass|fare card|transit pass|\bbus\b|\bride\b|transport\w*',
+ 'essentials.clothing_supplies': r'laundry|laundromat|diaper|panales|coat|clothes|toiletries|clothing|hygiene|ropa',
+ 'childcare.early_learning': r'childcare|child care|(?<!adult )daycare|guarderia',
  'care.assisted_living': r'assisted living|care home',
  'care.memory': r'memory care|dementia',
  'care.home': r'nurse at home|home (nursing|care|health)',
@@ -50,38 +50,93 @@ RULES = {
  'language.interpretation': r'need (?:an? |help finding an? )?(?:interpreter|translator)|interpretation services',
  'housing.homeownership_repairs': r'home repair|repair (?:my |our )?(?:roof|furnace)',
  'education.learning': r'\bged\b|adult literacy|reading classes',
- 'financial.tax_help': r'\btax\w*\b',
+ 'financial.tax_help': r'\btax(?:es|ation)?\b',
  'digital.computers_internet': r'internet|printer|computer',
- 'navigation.case_management': r'dont know where to start|caseworker|case manager',
+ 'navigation.case_management': r'dont know where to start|resource navigator|case management|caseworker|case manager',
  'safety.survivor_support': r'survivor|domestic abuse support',
 }
 
 
-COMPILED_RULES = {key: re.compile(pattern) for key, pattern in RULES.items()}
+# Everyday descriptions of the problem, including the short phrases people
+# submit without choosing a service button.
+CARE_ACCESS = r"(?:(?<!mental )(?<!behavioral )(?<!home )health[ -]?care|medical care|atencion medica|check[ -]?up)"
+COVERAGE = r"(?:health(?:[ -]?care)? (?:insurance|coverage)|medical (?:insurance|coverage))"
+EVERYDAY_RULES = {
+    'care.adult_day': r"adult (?:medical )?day[ -]?(?:care|program|services)|day program for seniors",
+    'care.hospice_palliative': r"hospice|palliative care|end.of.life care",
+    'care.skilled_nursing': r"skilled nursing|nursing facility|nursing home",
+    'care.residential_unspecified': r"residential care facility",
+    'community.social_recreation': r"recreation center|senior activities|social activities for seniors",
+    'disability.independent_living': r"independent living (?:skills|support|services)|disability support services",
+    'disaster.preparedness': r"disaster preparedness|prepare for (?:a disaster|emergencies)",
+    'financial.disaster_grants': r"disaster (?:relief )?grant|financial help after a flood",
+    'housing.counseling_navigation': r"housing (?:navigator|counseling|counselor)|help finding housing",
+    'legal.criminal_defense': r"public defender|criminal defense",
+    'legal.elder_estate': r"estate planning|elder law|help writing a will",
+    'legal.advocacy_information': r"legal information|legal rights workshop",
+    'legal.civil_aid': r"civil legal aid|civil legal services",
+    'legal.immigration': r"immigration (?:lawyer|attorney)|abogado de inmigracion",
+    'medical.patient_support': r"patient (?:navigator|advocate)|help navigating cancer care",
+    'medical.rehabilitation': r"physical therap(?:y|ist)|occupational therap(?:y|ist)|(?:medical|physical) rehab",
+    'medical.sexual_reproductive': r"reproductive health|family planning|birth control",
+    'substance_use.detox': r"medical detox|detox (?:program|center|from alcohol)|need detox",
+    'medical.general': rf"\b{CARE_ACCESS}\b(?!\s+(?:coverage|insurance|jobs?|training|worker|career))|(?:dont have|do not have|without|need) (?:a |my )?(?:regular |family )?(?:doctor|physician)\b",
+    'benefits.enrollment_navigation': rf"(?:need|get(?:ting)?|find|lost|without|sign up for|apply for|dont have|do not have|no) (?:any |my )?{COVERAGE}|{COVERAGE} (?:was |has )?(?:cancelled|canceled|lapsed|expired|ended)|seguro medico",
+    'food.pantry': r"(?:fridge|cupboards?) (?:is |are )?empty|empty (?:fridge|cupboards?)|nothing (?:left )?to eat|out of groceries|no tengo que comer",
+    'food.prepared_meals': r"somewhere to eat|prepared meals?|meal site|comida caliente",
+    'housing.emergency_shelter': r"nowhere to (?:stay|sleep|go tonight)|(?:dont have|do not have|need) (?:anywhere|a (?:safe )?place) to (?:stay|sleep)|sleeping in (?:a|the) car|sin hogar|no tengo donde (?:dormir|quedarme)",
+    'housing.rent_eviction_help': r"(?:cant|cannot|unable to) (?:afford|pay|cover) (?:my |the |our )?rent|past due rent|rent is (?:late|overdue)|pagar (?:la )?renta",
+    'utilities.bill_assistance': r"(?:power|lights|heat|water) (?:is |are |got |was |were )?(?:disconnected|cut off|turned off)|heating bill|factura de luz",
+    'employment.training_search': r"out of work|unemployed|laid off|find work|resume help|buscar empleo",
+    'transportation.assistance': r"cant get to (?:work|my appointment)|no way to get to (?:work|my appointment)|fare for the train|transporte",
+    'essentials.clothing_supplies': r"winter jacket|clean socks|school clothes|soap and shampoo",
+    'legal.identity_documents': r"(?:lost|replace|missing|need) (?:my |a |an )?(?:photo |state )?id\b|identificacion perdida",
+    'mental_health.clinical': r"talk to (?:a therapist|someone about my feelings)|coping with stress",
+    'mental_health.peer_support': r"bereavement|group for grieving",
+    'childcare.early_learning': r"(?<!adult )(?<!adult medical )day care|someone to watch my (?:child|kids) while i work",
+    'family.youth_parenting': r"parenting (?:classes|support)|new parent support",
+    'language.interpretation': r"language interpreter|translation services|necesito (?:un )?interprete",
+    'digital.computers_internet': r"wi[ -]?fi|broadband|laptop access",
+    'legal.assistance': r"need an attorney",
+    'medical.dental': r"broken molar|muela|dentista",
+    'education.learning': r"high school equivalency|learn to read",
+    'financial.counseling': r"credit counseling|debt management|budgeting help",
+    'navigation.case_management': r"someone to help me navigate services|where to start finding help",
+}
+
+COMPILED_RULES = {
+    key: re.compile("|".join(rules[key] for rules in (RULES, EVERYDAY_RULES) if key in rules))
+    for key in dict.fromkeys([*RULES, *EVERYDAY_RULES])
+}
 FOOD_WORDS = re.compile(r'(food|comida|hungry|hungr|havent eaten)')
 CLAUSE_BREAK = re.compile(r'[.;!?]|\bbut\b|\bpero\b|\binstead\b')
 DECLINED = re.compile(r'(?:dont|do not|doesnt|does not|no longer) (?:need|want)|not looking for|no necesito|no quiero')
 NEW_REQUEST = re.compile(r'\bi (?:need|want)\b|(?<!no )\b(?:necesito|quiero)\b')
 
 
-def requested(pattern, clauses):
-    for clause, has_decline in clauses:
-        if not has_decline:
-            if pattern.search(clause):
-                return True
-            continue
-        for match in pattern.finditer(clause):
-            before = NEW_REQUEST.split(clause[:match.start()])[-1]
-            if not DECLINED.search(before):
-                return True
-    return False
+def requested_clauses(text):
+    for clause in CLAUSE_BREAK.split(text):
+        match = DECLINED.search(clause)
+        while match:
+            yield clause[:match.start()]
+            resumed = NEW_REQUEST.search(clause, match.end())
+            if not resumed:
+                break
+            clause = clause[resumed.start():]
+            match = DECLINED.search(clause)
+        else:
+            yield clause
 
 
 def _extract_segment(text, allowed):
     t = normalize(text.replace('’', "'"))
-    clauses = [(clause, bool(DECLINED.search(clause))) for clause in CLAUSE_BREAK.split(t) if clause]
-    needs = ['need:'+key for key, regex in COMPILED_RULES.items() if requested(regex, clauses)]
+    clauses = [re.sub(rf"\bi (?:already )?have {CARE_ACCESS}\b", "", clause)
+               for clause in requested_clauses(t)]
+    needs = ['need:'+key for key, regex in COMPILED_RULES.items() if any(regex.search(c) for c in clauses)]
     # Negated service requests and context-specific exclusions.
+    if any(n in needs for n in ('need:legal.advocacy_information', 'need:legal.civil_aid', 'need:legal.criminal_defense',
+                                 'need:legal.elder_estate', 'need:legal.immigration')):
+        needs = [n for n in needs if n != 'need:legal.assistance']
     if 'need:pets.food_veterinary' in needs:
         needs = [n for n in needs if not n.startswith('need:food.')]
     if 'need:care.memory' in needs or 'need:care.assisted_living' in needs:
@@ -92,9 +147,14 @@ def _extract_segment(text, allowed):
         needs = [n for n in needs if n != 'need:food.pantry']
     if re.search(r'(after work|leave my job|while i work|job applications)',t):
         needs = [n for n in needs if n != 'need:employment.training_search' or 'job applications' in t]
-    if requested(FOOD_WORDS, clauses) and not any(n.startswith(('need:food.','need:pets.','need:care.','need:benefits.')) for n in needs):
+    if any(FOOD_WORDS.search(c) for c in clauses) and not any(n.startswith(('need:food.','need:pets.','need:care.','need:benefits.')) for n in needs):
         needs.append('need:food.general_assistance')
     constraints=[]
+    uninsured = re.search(r'\buninsured\b|(?:no|without|dont have|do not have) (?:any )?(?:health |medical )?insurance\b|sin seguro medico', t)
+    if uninsured and not needs:
+        needs.append('need:benefits.enrollment_navigation')
+    if uninsured and any(n.startswith(('need:medical.', 'need:mental_health.')) for n in needs):
+        constraints.append(Constraint(kind='insurance', value='uninsured', hard=True))
     for pattern,kind,value in [(r'\bfree\b|\bgratis\b|cant afford|cant pay|cannot pay|no money','cost','free'),
        (r'no tengo mucho dinero|low.cost|affordable rent','cost','low_cost'),
        (r'\bmedicaid\b','insurance','medicaid'),(r'medicare','insurance','medicare'),
@@ -103,7 +163,12 @@ def _extract_segment(text, allowed):
        (r'cant leave.*residential|outpatient','access','outpatient'),
        (r'kosher','food','kosher'),(r'choose the items|client.choice','food','client_choice'),
        (r'fresh vegetables|fresh produce','food','fresh_produce')]:
-        if re.search(pattern,t):
+        constraint_text = t
+        if kind == 'cost' and value == 'free':
+            # An unpaid household bill requests financial help. It doesn't
+            # establish that the visitor requires a free provider for every need.
+            constraint_text = re.sub(r'(?:cant afford|cant pay|cannot pay) (?:my |the |our )?(?:rent|(?:power|electric|gas|water|utility) bill)\b', '', t)
+        if re.search(pattern,constraint_text):
             if kind == 'insurance' and re.search(r'(?:apply|applying|application|enroll).{0,35}' + value, t):
                 continue
             if kind=='insurance' and re.search(r'(?:no|without|dont have|do not have)\s+'+value,t):

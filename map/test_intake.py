@@ -125,7 +125,7 @@ class CoreTests(SimpleTestCase):
             self.assertFalse(suitable(self.repo.get(rid),need,text))
 
     def test_real_scoped_facts_are_grounded(self):
-        self.assertEqual(len(self.repo.eligibility),10)
+        self.assertEqual(len(self.repo.eligibility),16)
         for fact in self.repo.eligibility:
             self.assertIn(fact['evidence'],self.repo.get(fact['resource_id'])[fact['evidence_field']])
         r=find_resources('Need a Medicaid therapist',use_llm=False)
@@ -218,6 +218,25 @@ class IntakeWebTests(TestCase):
         self.assertEqual(calls, [('find_resources', {'selected_needs': ['need:food.pantry'],
                           'need_text': '', 'location': None, 'constraints': [], 'limit': 2})])
 
+    def test_direct_search_uses_keywords_and_finishes_without_questions(self):
+        for query, route in [('soup kitchen', 'matches'), ('case management', 'matches'),
+                             ('xyzzyx', 'no_match')]:
+            with self.subTest(query=query):
+                result = self.post('/api/triage/', {'need_text': query}).json()
+                self.assertEqual(result['route'], route)
+                self.assertEqual(result['questions'], [])
+                if route == 'no_match':
+                    self.assertIn('identify a service', result['message'])
+                    self.assertFalse(result['fallback_resources'])
+
+    def test_questionnaire_keeps_separate_service_priorities(self):
+        plan = self.client.post('/questionnaire/', {'utilities_help': 'yes', 'transportation_needed': 'yes'})
+        groups = plan.context['groups']
+        self.assertEqual([group['label'] for group in groups], ['Utilities / Bills Help', 'Transportation Needed'])
+        for group in groups:
+            self.assertTrue(0 < len(group['resources']) <= 7)
+            self.assertTrue(all(record['reason'] for record in group['resources']))
+
     def test_questionnaire_works_when_mcp_is_unavailable(self):
         with patch('map.intake_api.search_resources', side_effect=RuntimeError('offline')) as search:
             self.assertContains(self.client.get('/help/'), 'Default questionnaire')
@@ -282,7 +301,7 @@ class IntakeWebTests(TestCase):
         self.assertEqual(r.json()['route'],'crisis')
 
     def test_questionnaire_crisis_also_skips_normal_matching(self):
-        with patch('map.views.build_triage_result',side_effect=AssertionError('normal matching must not run')):
+        with patch('map.views.questionnaire_priorities',side_effect=AssertionError('normal matching must not run')):
             r=self.client.post('/questionnaire/',{'immediate_danger':'yes','food_today':'no'})
         self.assertEqual(r.status_code,200)
         self.assertContains(r,'Get immediate support')

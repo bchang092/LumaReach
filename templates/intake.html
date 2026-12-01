@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% load static %}
-{% block title %}Find resources · {{ site_name }}{% endblock %}
+{% block title %}Search in your own words · {{ site_name }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
 <link rel="stylesheet" href="{% static 'intake.css' %}">
@@ -7,8 +7,8 @@
 <main id="main" class="resource-search" data-feedback-url="{% url 'community' %}">
   <a class="exit" href="https://www.weather.gov/" rel="noreferrer">Leave this page</a>
   <a class="back-to-help" href="{% url 'intake' %}">← Guided Help</a>
-  <header class="search-heading"><div><h1>Find resources</h1>
-    <p>Pick what you need, add details if you want, and we'll match you with checked services.</p></div>
+  <header class="search-heading"><div><h1>Search in your own words</h1>
+    <p>Type in the box or use “Speak instead” to tell us what’s happening. We’ll look for services that fit your situation.</p></div>
     <span id="checked-count" class="pill checked" hidden><i data-icon="shield"></i><span></span></span>
   </header>
   <div class="intake-grid">
@@ -16,7 +16,12 @@
       <noscript><style>#intake-form{display:none}</style><a href="{% url 'questionnaire' %}">Start the questionnaire</a></noscript>
       <form id="intake-form" action="{% url 'triage_api' %}" method="post" autocomplete="off" data-voice-api="{{ voice_api_enabled|yesno:'true,false' }}">
         {% csrf_token %}
-        <section class="step" aria-labelledby="choices-title"><h2 id="choices-title"><b>1</b> What do you need? <small>Pick one or more</small></h2>
+        <section class="step"><h2><b>1</b><label for="need-text">What’s going on?</label></h2>
+          <div class="words"><textarea id="need-text" name="need_text" maxlength="{{ max_need_text_length }}" aria-describedby="words-hint" placeholder="For example, I’m behind on rent and need groceries this week."></textarea>
+            <div class="voice-controls"><select id="voice-language" aria-label="Voice language"><option value="en-US">English</option><option value="es-US">Español</option></select>
+            <button id="mic" type="button" aria-pressed="false"><i data-icon="mic"></i><span>Speak instead</span></button></div></div>
+          <p id="words-hint">Skip names, phone numbers, addresses and birthdays.</p><p id="voice-status" role="status"></p></section>
+        <section class="step" aria-labelledby="choices-title"><h2 id="choices-title"><b>2</b> Choose services <small>Optional</small></h2>
           <div class="choice-grid">
             <button type="button" name="service" value="need:food.pantry" aria-pressed="false"><i class="tile" data-icon="basket"></i>Groceries<i class="tick" data-icon="check"></i></button>
             <button type="button" name="service" value="need:food.prepared_meals" aria-pressed="false"><i class="tile" data-icon="meal"></i>A prepared meal<i class="tick" data-icon="check"></i></button>
@@ -27,11 +32,6 @@
             <button type="button" name="service" value="need:employment.training_search" aria-pressed="false"><i class="tile" data-icon="work"></i>Work or training<i class="tick" data-icon="check"></i></button>
             <button type="button" name="service" value="need:transportation.assistance" aria-pressed="false"><i class="tile" data-icon="bus"></i>Transportation<i class="tick" data-icon="check"></i></button>
           </div></section>
-        <section class="step"><h2><b>2</b><label for="need-text">Tell us more</label><small>Optional</small></h2>
-          <div class="words"><textarea id="need-text" name="need_text" maxlength="{{ max_need_text_length }}" aria-describedby="words-hint" placeholder="e.g. I don't understand which benefits I qualify for and want someone to walk me through them."></textarea>
-            <div class="voice-controls"><select id="voice-language" aria-label="Voice language"><option value="en-US">English</option><option value="es-US">Español</option></select>
-            <button id="mic" type="button" aria-pressed="false"><i data-icon="mic"></i><span>Speak instead</span></button></div></div>
-          <p id="words-hint">Skip names, phone numbers, addresses and birthdays.</p><p id="voice-status" role="status"></p></section>
         <section class="step"><h2><b>3</b><label for="location">Where are you?</label><small>Optional</small></h2>
           <input id="location" name="location" maxlength="120" placeholder="ZIP code or neighborhood" autocomplete="off"></section>
         <div class="step form-actions"><button type="submit" id="submit">Find resources<i data-icon="arrow"></i></button>
@@ -46,9 +46,9 @@
       <p id="voice-notice" class="small">{% if voice_api_enabled %}Voice records up to 60 seconds and sends audio to OpenAI for transcription when you stop. Audio is processed in memory and isn’t saved by {{ site_name }}; provider retention policies apply.{% else %}Voice uses your browser’s speech service, which may process audio remotely. We don’t record or store audio.{% endif %} Review and edit your words before searching.</p>
       <p id="privacy">Your words are used only for this search and aren’t saved by {{ site_name }}. Helpful/not helpful responses are saved without your words.</p>
       <p>Leaving this page does not erase browser history.</p></details>
+  {% include "partials/page_activity.html" with page_key="mcp-search" %}
     </aside></div>
   <section id="results" tabindex="-1" aria-label="Your resources"></section>
 </main>
-{% include "partials/page_activity.html" with page_key="mcp-search" %}
 <script src="{% static 'intake.js' %}" defer></script>
 {% endblock %}

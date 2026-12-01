@@ -346,7 +346,7 @@
     <div class="hero">
       <h1 class="page-title">Guided Help Questionnaire</h1>
       <p>
-        Answer the questions that fit your situation to build a personal help plan. For a shorter search, <a href="{% url 'mcp_search' %}" style="color:#49dfc6">use the MCP resource search</a>.
+        Answer the questions that fit your situation to build a personal help plan. You can also <a href="{% url 'mcp_search' %}" style="color:#49dfc6">type or speak in your own words</a>.
       </p>
       <div class="alert">
         If you are in immediate danger, seriously injured, or cannot stay safe right now, call 911 immediately. If you are in a mental health or substance-use crisis, call or text 988.
@@ -547,6 +547,7 @@
           <span>We’ll prioritize your needs and recommend resources</span>
         </button>
       </div>
+  {% include "partials/page_activity.html" with page_key="questionnaire" %}
     </form>
   </div>
 
@@ -596,12 +597,11 @@
       const notices=document.createElement('div'); notices.className='guide-notices'; notices.append(hero.querySelector('.alert'),hero.querySelector('.info-note')); inner.append(topGroup,notices);
       const oldTop=container.querySelector('.topbar'); doc.append(hero,form); container.replaceChildren(rail,doc); if(oldTop) oldTop.remove();
       sections.forEach((section)=>section.querySelectorAll('.q-title').forEach(title=>{const number=(title.textContent.match(/^(\d+)\./)||[])[1]||'—';const marker=document.createElement('span');marker.className='q-num';marker.textContent=number;title.prepend(marker)}));
-      const submit=form.querySelector('.submit-wrap'), submitButton=submit.querySelector('.submit-btn'), submitText=submitButton.childNodes[0].textContent.trim(), submitSub=submitButton.querySelector('span').textContent; const copy=document.createElement('div');copy.className='submit-copy';copy.innerHTML=`<h2>${submitText}</h2><p>${submitSub}</p>`;submitButton.textContent=submitText;submit.prepend(copy); const legal=document.createElement('footer');legal.className='guide-legal';legal.textContent='© 2026 {{ site_name }}';doc.append(legal);
+      const submit=form.querySelector('.submit-wrap'), submitButton=submit.querySelector('.submit-btn'), submitText=submitButton.childNodes[0].textContent.trim(), submitSub=submitButton.querySelector('span').textContent; const copy=document.createElement('div');copy.className='submit-copy';copy.innerHTML=`<h2>${submitText}</h2><p>${submitSub}</p>`;submitButton.textContent=submitText;submit.prepend(copy);
       const links=[...nav.querySelectorAll('a')]; function update(){const groups=[...new Set([...form.querySelectorAll('input[type=radio],input[type=checkbox]')].filter(input=>input.name!=='travel_access').map(input=>input.name))],answered=groups.filter(name=>form.querySelector(`input[name="${name}"]:checked`)).length,pct=Math.min(100,Math.round(answered/16*100));progress.querySelector('.guide-progress-value').textContent=`${pct}%`;progress.querySelector('.guide-meter i').style.width=`${pct}%`;progress.querySelector('.guide-answered').textContent=`${answered} OF 16 ANSWERED`;links.forEach(link=>{const total=+link.dataset.total;if(!total)return;const names=[...document.getElementById(link.dataset.section).querySelectorAll('input[type=radio],input[type=checkbox]')].map(input=>input.name),complete=[...new Set(names)].every(name=>form.querySelector(`#${link.dataset.section} input[name="${name}"]:checked`));link.querySelector('.guide-count').textContent=complete?'✓':total})} form.addEventListener('change',update);update();
       if ('IntersectionObserver' in window) { const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)links.forEach(link=>{const active=link.dataset.section===entry.target.id;link.classList.toggle('active',active);active?link.setAttribute('aria-current','true'):link.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -45% 0px',threshold:0});sections.forEach(section=>observer.observe(section)); }
     })();
   </script>
-{% include "partials/page_activity.html" with page_key="questionnaire" %}
 {% include "partials/sponsor_footer.html" %}
 </body>
 </html>
