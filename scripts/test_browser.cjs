@@ -53,7 +53,7 @@ const fs=require('node:fs');const os=require('node:os');const path=require('node
   await page.goto(base+'/help/');
   await page.setViewportSize({width:360,height:844});
   const questionnaireLink=page.getByRole('link',{name:'Start the questionnaire'});
-  const mcpLink=page.getByRole('link',{name:'Search with MCP'});
+  const mcpLink=page.getByRole('link',{name:'Describe what you need'});
   assert.ok((await mcpLink.boundingBox()).y>(await questionnaireLink.boundingBox()).y);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await page.addScriptTag({path:require.resolve('../.local/browser-tests/node_modules/axe-core/axe.min.js')});
@@ -66,6 +66,7 @@ const fs=require('node:fs');const os=require('node:os');const path=require('node
   await page.waitForURL(base+'/help/');
   await mcpLink.click();
   await page.waitForURL(base+'/help/mcp/');
+  assert.ok((await page.locator('#need-text').boundingBox()).y < (await page.locator('#choices-title').boundingBox()).y);
   await page.setViewportSize({width:1440,height:1000});
   await page.getByRole('button',{name:'Find resources'}).click();
   await page.getByText('Choose a service or add your own words to search.').waitFor();
@@ -107,6 +108,13 @@ const fs=require('node:fs');const os=require('node:os');const path=require('node
   const toolbarBox=await voiceToolbar.boundingBox();
   assert.ok(toolbarBox.y>=editorBox.y+editorBox.height);
   await verifyTextLimit(page.locator('#need-text'));
+  await page.locator('#need-text').fill("i don't have health care");
+  await page.locator('#location').fill('21218');
+  await page.getByRole('button',{name:'Find resources'}).click();
+  await page.getByRole('button',{name:/General medical care/}).click();
+  await page.locator('.resource-card').first().waitFor();
+  assert.match(await page.locator('#results').innerText(), /Chase Brexton|Jai Medical/);
+  await page.getByRole('button',{name:'Clear'}).click();
   await page.locator('#need-text').fill('I need help finding a doctor.');
   await page.getByRole('button',{name:'Find resources'}).click();
   await page.locator('.priority-toggle').first().click();
@@ -128,10 +136,12 @@ const fs=require('node:fs');const os=require('node:os');const path=require('node
   await page.getByRole('button',{name:'Find resources'}).click();
   await page.locator('.priority-toggle').first().click();
   await page.locator('.resource-card').nth(6).waitFor();
+  assert.equal(await page.locator('footer .page-pulse').count(),0);
   const vote = page.waitForResponse(r=>r.url().endsWith('/api/page-activity/') && r.request().postData().includes('event=helpful'));
   await page.getByRole('button',{name:'Yes, this page was helpful'}).click();
   assert.equal((await vote).status(),204);
   await page.getByText('Thank you for your feedback.',{exact:true}).waitFor();
+  await page.locator('.page-pulse').waitFor({state:'hidden',timeout:3500});
   const counters = JSON.parse(execFileSync('.venv/bin/python',['-B','-c',`import json, sqlite3, os; print(json.dumps(sqlite3.connect(os.environ["LIFELINE_TEST_DB"]).execute("select views, clicks, helpful from map_pageactivity where page='mcp-search'").fetchone()))`],{env,encoding:'utf8'}));
   assert.ok(counters[0]>=1 && counters[1]>=1 && counters[2]===1);
   assert.ok(triageRequests.length >= 3);

@@ -1,8 +1,10 @@
 (() => {
   const widget = document.querySelector('.page-pulse');
   const {page, endpoint, token} = widget.dataset;
-  const buttons = widget.querySelectorAll('button');
+  const buttons = widget.querySelectorAll('[data-vote]');
   const status = widget.querySelector('[role=status]');
+  const dismiss = widget.querySelector('.pulse-dismiss');
+  dismiss.addEventListener('click', () => { widget.hidden = true; });
   widget.hidden = false;
 
   function send(event, count = 1) {
@@ -39,7 +41,9 @@
       if (!response.ok) throw new Error();
       buttons.forEach(b => b.hidden = true);
       widget.firstElementChild.hidden = true;
+      dismiss.hidden = true;
       status.textContent = 'Thank you for your feedback.';
+      window.setTimeout(() => { widget.hidden = true; }, 1500);
     } catch {
       buttons.forEach(b => b.disabled = false);
       status.textContent = 'Couldn’t save your vote. Please try again.';

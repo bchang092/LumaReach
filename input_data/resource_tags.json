@@ -26190,6 +26190,15 @@
           "snippet": "to 6 PM",
           "start": 13
         },
+        "need:benefits.enrollment_navigation": {
+          "context": "The center’s site describes services such as laboratory and imaging (X-ray), immunizations, DOT physicals, women’s health, HIV/AIDS counseling and treatment, care management, transportation, and assistance with health insurance and SNAP applications, along with a community-engaged approach.",
+          "end": 409,
+          "field": "description",
+          "hard_filter_eligible": false,
+          "scope": "described_service",
+          "snippet": "assistance with health insurance and SNAP applications",
+          "start": 355
+        },
         "need:medical.general": {
           "context": "Jai Medical Center is a Baltimore-area medical clinic offering primary care for children and adults, with options for walk-in visits or scheduled appointments.",
           "end": 53,
@@ -26208,6 +26217,7 @@
         "age.children_served",
         "cost.sliding_scale_reported",
         "hours.evening_site_hours_reported",
+        "need:benefits.enrollment_navigation",
         "need:medical.general"
       ]
     },

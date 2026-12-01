@@ -13,15 +13,25 @@ from lifeline_core.service import find_resources
 from lifeline_core.repository import directory
 
 
-def evaluate(case,live=False,text=None):
+def evaluate(case,live=False,text=None,mcp=False):
     started=time.monotonic()
-    response=find_resources(text or case['text'],use_llm=live)
+    if mcp:
+        from mcp_server.server import find_resources as search_directory
+        response = search_directory(text or case['text'])
+        assert not response['questions'], 'Direct MCP searches must finish in one call'
+    else:
+        response=find_resources(text or case['text'],use_llm=live)
     expected=set(case['expected_needs']); actual=set(response['needs'])
     crisis=case['expected_route']=='crisis'
     matches=response['matches']; repo=directory()
     grounding=all(m['resource']==repo.get(m['resource']['resource_id']) and
                   m['reason'] in m['resource']['description'] for m in matches)
     grounding=grounding and all(repo.get(r['resource_id'])==r for r in response['crisis_resources']+response['fallback_resources'])
+    for group in response.get('priorities', []):
+        for source in group['sources']:
+            record = repo.records[source['resource_id']]
+            evidence = record['evidence'].get(group['need'], {})
+            grounding = grounding and evidence.get('scope') == 'described_service' and source['reason'] in record['description']
     # Specific service relevance, independently declared in authored cases.
     relevant=[bool(set(m['matched_needs']) & expected) for m in matches[:3]]
     relevant10=[bool(set(m['matched_needs']) & expected) for m in matches[:10]]
@@ -65,16 +75,16 @@ def variants(case):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--live',action='store_true');p.add_argument('--variants',action='store_true');p.add_argument('--cases',default='evaluation/triage_cases.json');p.add_argument('--output',required=True);args=p.parse_args()
+    p=argparse.ArgumentParser();mode=p.add_mutually_exclusive_group();mode.add_argument('--live',action='store_true');mode.add_argument('--mcp',action='store_true',help='Evaluate the registered search tool used by Guided Help');p.add_argument('--variants',action='store_true');p.add_argument('--cases',default='evaluation/triage_cases.json');p.add_argument('--output',required=True);args=p.parse_args()
     cases=json.loads((ROOT/args.cases).read_text())['cases']
     directory()
     # Warm semantic index before parallel extraction calls.
     find_resources('food pantry groceries',use_llm=False)
     tasks=[(c,t) for c in cases for t in (variants(c) if args.variants else [c['text']])]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4 if args.live else 1) as pool:
-        rows=list(pool.map(lambda item:evaluate(item[0],args.live,item[1]),tasks))
+        rows=list(pool.map(lambda item:evaluate(item[0],args.live,item[1],args.mcp),tasks))
     live_validated=args.live and all(x['mode'] in ('llm','safety_first') for x in rows)
-    report={'source_sha256':directory().source_sha256,'live_llm_requested':args.live,'live_model_validated':live_validated,
+    report={'source_sha256':directory().source_sha256,'direct_mcp':args.mcp,'live_llm_requested':args.live,'live_model_validated':live_validated,
        'interpretation':'Service-tag precision is an automated proxy, not caseworker-adjudicated eligibility or successful referrals. No-match may be correct when hard constraints are unverified. Variants are not independent cases.',
        'summary':summarize(rows),'results':rows}
     (ROOT/args.output).write_text(json.dumps(report,indent=2)+'\n')

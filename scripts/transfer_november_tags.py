@@ -133,6 +133,23 @@ def main():
         retained.append(dict(fact, evidence=snippet, evidence_field=field, source_url=row['website'],
                              record_sha256=row['record_sha256'], verified_at='2026-11-25',
                              reviewer='Codex, November workbook evidence review'))
+    # Additional service-level requirements documented in this workbook.
+    reviewed_requirements = [
+        (428, 'medical.general', 'insurance', 'medicaid', 'restrictions', 'Eligibility includes Medicaid, HealthChoice, Medicare, Blue Cross/Blue Shield'),
+        (428, 'medical.general', 'insurance', 'medicare', 'restrictions', 'Eligibility includes Medicaid, HealthChoice, Medicare, Blue Cross/Blue Shield'),
+        (428, 'medical.general', 'insurance', 'uninsured', 'restrictions', 'uninsured patients may receive care on a sliding-fee schedule'),
+        (1290, 'medical.dental', 'insurance', 'medicaid', 'description', 'dental and orthodontic care for children, with Medicaid accepted'),
+        (1290, 'medical.dental', 'age', 'child', 'description', 'dental and orthodontic care for children'),
+        (32, 'financial.tax_help', 'cost', 'free', 'description', 'free tax preparation assistance'),
+    ]
+    for rid, service, kind, value, field, evidence in reviewed_requirements:
+        row = by_id[rid]
+        need = 'need:' + service
+        assert evidence in row[field] and need in active[str(rid)]['tags']
+        retained.append(dict(resource_id=rid, record_sha256=row['record_sha256'],
+                             need=need, kind=kind, value=value, decision='allows',
+                             evidence_field=field, evidence=evidence, source_url=row['website'],
+                             verified_at='2026-12-01', reviewer='Codex, December workbook evidence review'))
     facts['facts'] = retained
     report = {'source_sha256':sha, 'workbook_records':len(rows), 'tagged_records':len(active),
               'transferred_tags':transferred, 'automatically_tagged_records':automatically_tagged,

@@ -19,7 +19,7 @@ from .models import CommunityFeedback
 from lifeline_core.display import description_for_display
 from .feedback_security import reserve_submission_attempt, turnstile_ready, verify_turnstile
 from .feedback_notifications import notify_feedback_received
-from .triage import build_triage_result
+from .triage import questionnaire_priorities
 
 
 # Resource data is read directly from the current master workbook (not SQLite).
@@ -516,12 +516,10 @@ def questionnaire_page(request):
         if len(note) > MAX_NEED_TEXT_LENGTH:
             return HttpResponse(f"Please shorten your optional details to {MAX_NEED_TEXT_LENGTH:,} characters.", status=400)
 
-        resources, _diag = _load_resources_from_xlsx()
-        triage_result = build_triage_result(answers, resources)
+        triage_result = {"groups": questionnaire_priorities(answers)}
         if note:
             # The optional note supplements the structured plan and stays on this server.
             triage_result["note_result"] = find_resources(note, limit=3, use_llm=False)
-        triage_result["total_recommended"] = triage_result["resource_count"]
         triage_result["default_assumptions"] = default_assumptions
         triage_result["default_assumption_count"] = len(default_assumptions)
 

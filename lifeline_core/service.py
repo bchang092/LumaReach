@@ -22,7 +22,7 @@ def crisis_result(repo):
       'message':'If there is immediate danger or a medical emergency, contact emergency services now. These crisis contacts can help. / Si hay peligro inmediato o una emergencia médica, contacte a emergencias ahora.','language':'en'}
 
 
-def find_resources(need_text="", location=None, constraints=None, *, selected_needs=None, limit=10, use_llm=None, repo=None):
+def find_resources(need_text="", location=None, constraints=None, *, selected_needs=None, limit=10, use_llm=None, repo=None, direct_search=False):
     request=Intake(need_text=need_text,location=location,constraints=constraints or [],selected_needs=selected_needs or [],limit=limit)
     # Check all text fields before any model call or normal retrieval.
     safety_text=request.need_text+' '+(request.location or '')+' '+' '.join(c.value for c in request.constraints)
@@ -55,13 +55,27 @@ def find_resources(need_text="", location=None, constraints=None, *, selected_ne
     base={'route':'no_match','matches':[], 'crisis_resources':[], 'fallback_resources':repo.safety_records(False),
           'questions':[], 'needs':extraction.needs,'unmet_needs':extraction.needs,'extraction_mode':mode,
           'language':extraction.language,'message':''}
+    if direct_search:
+        base['fallback_resources'] = []
     if status=='uncertain' or extraction.safety=='uncertain':
+        if direct_search:
+            return crisis_result(repo)
         base.update(route='follow_up',questions=[QUESTIONS['safety'][extraction.language=='es']],crisis_resources=repo.safety_records(),message='Please check immediate safety first. / Primero confirme su seguridad.')
         return base
     # Outside-region requests do not become false local matches. Unknown location
     # names are retained only in memory; ask the user to confirm the service region.
     location=extraction.location or ''
     local=not location or bool(re.search(r'(?i)baltimore|maryland|\bmd\b|\b21\d{3}\b',location))
+    if direct_search:
+        if not local:
+            base['message'] = ('Este directorio cubre el área de Baltimore.' if extraction.language == 'es'
+                               else 'This directory covers the Baltimore area. Try a local ZIP code or neighborhood.')
+            return base
+        if extraction.out_of_scope or not extraction.needs:
+            base['message'] = ('No reconocimos un servicio en la solicitud. Pruebe con una categoría o describa el servicio que necesita.'
+                               if extraction.language == 'es' else
+                               'We couldn’t identify a service in this request. Choose a category or describe the kind of help you need.')
+            return base
     if not local:
         base.update(route='follow_up',questions=['Do you need services in Baltimore City or Baltimore County?'],message='This directory covers the Baltimore area.')
         if re.search(r'(?i)tokyo|london|california|new york|outside maryland',location):
@@ -70,7 +84,7 @@ def find_resources(need_text="", location=None, constraints=None, *, selected_ne
     if extraction.out_of_scope:
         base['message']='This directory cannot help with that request. A caseworker can help identify an appropriate service.'
         return base
-    if extraction.follow_up or not extraction.needs:
+    if (extraction.follow_up and not direct_search) or not extraction.needs:
         base.update(route='follow_up',questions=[QUESTIONS[q][extraction.language=='es'] for q in (extraction.follow_up or ['need'])][:2],message='A little more detail will help narrow this down.' if extraction.language=='en' else 'Un poco más de información ayudará a encontrar recursos.')
         return base
     scopes = {}
@@ -87,6 +101,11 @@ def find_resources(need_text="", location=None, constraints=None, *, selected_ne
                            'need:food.prepared_meals', *extraction.needs])
     priorities = {need: [] for need in order if need in extraction.needs}
     matches,unmet=rank(repo,extraction,request.need_text,limit=request.limit, constraint_scopes=scopes, priority_lists=priorities)
+    if direct_search and not matches:
+        base['message'] = ('Reconocimos el tipo de ayuda, pero no pudimos confirmar un servicio local que cumpla con su solicitud.'
+                           if extraction.language == 'es' else
+                           'We recognized the kind of help you need, but the directory could not confirm a local service that fits your request.')
+        return base
     # Existing matches already carry their provider record. Send each extra
     # public-facing record only once, even if it serves several priorities.
     existing = {item['resource']['resource_id'] for item in matches}
@@ -110,7 +129,7 @@ def find_resources(need_text="", location=None, constraints=None, *, selected_ne
                             'pending_review':0,
                             'without_service_tags':sum(r.get('tag_status')=='no_active_service_tags' for r in repo.records.values())})
     if matches:
-        base.update(route='matches',message='These descriptions match your needs. Confirm program eligibility and availability with the provider.' if extraction.language=='en' else 'Estas descripciones coinciden con sus necesidades. Confirme los requisitos y la disponibilidad con el proveedor.')
+        base.update(route='matches',fallback_resources=repo.safety_records(False),message='These descriptions match your needs. Confirm program eligibility and availability with the provider.' if extraction.language=='en' else 'Estas descripciones coinciden con sus necesidades. Confirme los requisitos y la disponibilidad con el proveedor.')
     else:
         base['message']='I could not confirm a resource that fits your needs and requirements. A caseworker or 211 can help check options.' if extraction.language=='en' else 'No pude confirmar un recurso que cumpla sus necesidades y requisitos. Un trabajador social o 211 puede ayudar.'
     return base

@@ -4,5 +4,42 @@
   .sponsor-credit{color:var(--brand-muted);font:400 14px/1.5 Inter,system-ui,sans-serif;letter-spacing:normal;text-transform:none}
   .sponsor-credit a{color:var(--brand-body);font-weight:600;text-decoration:underline;text-decoration-color:#3a4859;text-underline-offset:4px}
   .sponsor-credit a:focus-visible,.site-header a:focus-visible,.site-menu:focus-visible,.nav-drawer a:focus-visible{outline:2px solid var(--brand-accent);outline-offset:3px}
-  .sponsor-footer{padding:20px 24px;border-top:1px solid var(--brand-border);background:var(--brand-bg);text-align:center}
+  body:has(> .site-colophon) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body:has(> .site-colophon) > :is(main, .container) {
+    width: 100%;
+    box-sizing: border-box;
+    margin-block: 0;
+  }
+  .site-colophon {
+    margin-top: auto;
+    padding: 24px clamp(20px, 3vw, 48px);
+    border-top: 1px solid var(--brand-border);
+    background: var(--brand-bg);
+    color: var(--brand-muted);
+    font: 400 14px/1.5 Inter, system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+  }
+  .site-colophon__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+  .site-colophon .sponsor-credit { display: block; margin-top: 4px; }
+  .site-colophon nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  .site-colophon nav a { color: var(--brand-body); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 600px) {
+    .site-colophon__inner { flex-direction: column; text-align: center; }
+  }
 </style>

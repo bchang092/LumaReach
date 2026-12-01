@@ -70,13 +70,13 @@ async def run():
                         for query in ['Need groceries','Need a doctor','I want to kill myself tonight','Need groceries without ID']:
                             result=await session.call_tool('find_resources',{'need_text':query})
                             assert not result.isError
-                            assert json.loads(result.content[0].text)==find_resources(query,use_llm=False)
+                            assert json.loads(result.content[0].text)==find_resources(query,use_llm=False,direct_search=True)
                         result=await session.call_tool('find_resources',{'need_text':'groceries','limit':2})
                         assert len(json.loads(result.content[0].text)['matches'])==2
                         result=await session.call_tool('find_resources',{'need_text':'groceries','limit':11})
                         assert result.isError
                         result=await session.call_tool('find_resources',{'need_text':'groceries','constraints':[{'kind':'cost','value':'free','hard':True}]})
-                        assert json.loads(result.content[0].text)==find_resources('groceries',constraints=[{'kind':'cost','value':'free','hard':True}],use_llm=False)
+                        assert json.loads(result.content[0].text)==find_resources('groceries',constraints=[{'kind':'cost','value':'free','hard':True}],use_llm=False,direct_search=True)
                         result=await session.call_tool('submit_feedback',{'resource_id':87,'helpful':True})
                         assert json.loads(result.content[0].text)['saved']
             print('HTTP MCP: startup guards, bearer auth, origin/host/body protections, initialization, schemas, 4 parity cases, limits, constraints and feedback passed.')
