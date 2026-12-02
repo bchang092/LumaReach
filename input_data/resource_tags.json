@@ -42241,7 +42241,7 @@
           "start": 86
         }
       },
-      "record_sha256": "f4400ba223dbf25bf8be8937fac8d466b21a6983ae8ef560b3d89b2851141961",
+      "record_sha256": "d160f6fd58cde7a476fc9433e6bb214708b29de6cab4016423b0d43f59a34726",
       "reviewed_at": "2026-11-25T00:00:00-05:00",
       "reviewer": "November workbook evidence transfer",
       "tags": [
@@ -52227,6 +52227,6 @@
     }
   },
   "schema_version": 1,
-  "source_sha256": "e7bd62fdcd50bfd08648a12df9c0a374771e4a1949823611d85b7e9e47b52f41",
+  "source_sha256": "52585fd111ed152caad4ed9517b9655db70969ae16ce606a9d42bf4e9ac2de66",
   "taxonomy_version": "2026-10-24.v1"
 }

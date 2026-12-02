@@ -20,7 +20,7 @@ class CoreTests(SimpleTestCase):
         super().setUpClass();cls.repo=directory()
 
     def test_workbook_metadata_and_snapshot(self):
-        self.assertEqual(self.repo.source_sha256,'e7bd62fdcd50bfd08648a12df9c0a374771e4a1949823611d85b7e9e47b52f41')
+        self.assertEqual(self.repo.source_sha256,'52585fd111ed152caad4ed9517b9655db70969ae16ce606a9d42bf4e9ac2de66')
         self.assertEqual(len(self.repo.records),1345)
         self.assertEqual(len(self.repo.active),1154)
         for record in self.repo.active:

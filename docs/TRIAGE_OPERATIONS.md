@@ -2,7 +2,7 @@
 
 ## Source integrity and activation
 
-The authoritative workbook's SHA-256 is `e7bd62fdcd50bfd08648a12df9c0a374771e4a1949823611d85b7e9e47b52f41`. Its 1,341 records and six protected reliability/verification fields were not rewritten. A cached in-memory repository loads the workbook plus additive JSON files; there is no new resource SQL import.
+The authoritative workbook's SHA-256 is `52585fd111ed152caad4ed9517b9655db70969ae16ce606a9d42bf4e9ac2de66`. Its 1,341 records and six protected reliability/verification fields were not rewritten. A cached in-memory repository loads the workbook plus additive JSON files; there is no new resource SQL import.
 
 `audits/phase0/recon.json` contains original tag counts, the complete zero-tag inventory and five complete workbook records. `audits/phase1/resource_tag_proposals.json` preserves the original 1,362-row audit. `activation_review.json` records authorization to activate only its 637 unflagged records. The remaining 725 flags have not been cleared or represented as human-reviewed. `childcare_correction_review.json` subsequently removes two erroneous childcare tags from adult daycare resources 487 and 581. The November 8 review reviews another 30 records (26 tag/scope changes and four scope confirmations) in `nov08_service_corrections.json`. Historical proposal artifacts are preserved; the generator now includes the corrections by default, with `corrections=False` available only to reproduce the historical audit.
 

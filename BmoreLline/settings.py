@@ -17,7 +17,6 @@ ALLOWED_HOSTS = [
     'lumareach.org',
     'www.lumareach.org',
 ]
-#test
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -29,6 +28,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'BmoreLline.middleware.canonical_site',
     'django.middleware.security.SecurityMiddleware',
     # WhiteNoise for static files
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -143,7 +143,7 @@ TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()
 TURNSTILE_HOSTNAMES = [
     host.strip().lower() for host in os.environ.get(
         "TURNSTILE_HOSTNAMES",
-        "baltimorelifeline.site,www.baltimorelifeline.site",
+        "lumareach.org,www.lumareach.org,baltimorelifeline.site,www.baltimorelifeline.site",
     ).split(",") if host.strip()
 ]
 FEEDBACK_RATE_LIMIT = 5  # Submission attempts per IP per clock hour.
@@ -165,5 +165,5 @@ FEEDBACK_NOTIFICATION_EMAIL = os.environ.get(
     "FEEDBACK_NOTIFICATION_EMAIL", "bchang092@gmail.com"
 ).strip()
 FEEDBACK_SITE_URL = os.environ.get(
-    "FEEDBACK_SITE_URL", "https://baltimorelifeline.site"
+    "FEEDBACK_SITE_URL", "https://lumareach.org"
 ).strip().rstrip("/")

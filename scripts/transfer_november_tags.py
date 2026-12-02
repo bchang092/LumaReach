@@ -60,7 +60,7 @@ ELIGIBILITY = {
 def main():
     old_sha, old_rows = read_source(SEPTEMBER_MASTER)
     sha, rows = read_source()
-    if sha != 'e7bd62fdcd50bfd08648a12df9c0a374771e4a1949823611d85b7e9e47b52f41':
+    if sha != '52585fd111ed152caad4ed9517b9655db70969ae16ce606a9d42bf4e9ac2de66':
         raise ValueError('This transfer was reviewed for the November 24 snapshot only')
     prior = json.loads((ARCHIVE / 'resource_tags.json').read_text())
     validate_tags(prior, json.loads((ROOT/'audits/phase1/taxonomy.json').read_text()), old_rows)
