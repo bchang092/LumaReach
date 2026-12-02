@@ -114,7 +114,7 @@ def find_resources(need_text="", location=None, constraints=None, *, selected_ne
         for entry in entries:
             rid = entry['resource_id']
             record = repo.records[rid]
-            entry['reason'] = record['evidence'][need]['context'][:240]
+            entry['reason'] = record['evidence'][need]['context']
             if rid not in existing and str(rid) not in sources:
                 sources[str(rid)] = {field: record.get(field) for field in (
                     'resource_id', 'name', 'address', 'phone', 'phone_link', 'website',

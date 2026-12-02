@@ -194,7 +194,7 @@ def rank(directory, extraction, text, limit=10, constraint_scopes=None, priority
         results.append({
             'resource': directory.get(r['resource_id']), 'rank': position,
             'match_score': c['score'], 'score_breakdown': c['factors'],
-            'matched_needs': needs, 'reason': evidence['context'][:240],
+            'matched_needs': needs, 'reason': evidence['context'],
             'evidence_snippet': evidence['snippet'],
             'distance_miles_approx': round(c['distance'], 1), 'distance_origin': origin_label,
             'eligibility': 'supported_by_scoped_source_evidence' if any(c.hard for need in needs for c in requirements[need]) else 'not_assessed',

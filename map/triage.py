@@ -748,7 +748,7 @@ def questionnaire_priorities(answers):
             records = []
             for source in sources:
                 record = repo.records[source["resource_id"]]
-                records.append({**record, **source, "reason": record["evidence"][need]["context"][:240]})
+                records.append({**record, **source, "reason": record["evidence"][need]["context"]})
             label = {"need:medical.general": "Medical care", "need:mental_health.clinical": "Mental health care",
                      "need:care.adult_day": "Adult day services", "need:care.home": "Home care",
                      "need:immigration.support": "Immigration support", "need:language.interpretation": "Interpretation services"}
